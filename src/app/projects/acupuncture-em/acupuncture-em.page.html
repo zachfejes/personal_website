@@ -1,0 +1,30 @@
+<section class="band band--dark section hero" aria-labelledby="page-title">
+  <div class="container hero__copy">
+    <p class="eyebrow">Ongoing project · Working title</p>
+    <h1 id="page-title" class="section-title">Electromagnetic Effects in Acupuncture</h1>
+    <p class="section-lede">
+      Building a simulator to predict how electrified acupuncture needles interact,
+      electromagnetically, with the tissue around them.
+    </p>
+    <ul class="tags" aria-label="Topics">
+      @for (tag of tags; track tag) {
+        <li>{{ tag }}</li>
+      }
+    </ul>
+  </div>
+</section>
+
+@for (section of sections; track section.id; let i = $index) {
+  <section
+    class="band section"
+    [class.band--light]="i % 2 === 0"
+    [class.band--dark]="i % 2 === 1"
+    [attr.aria-labelledby]="section.id + '-title'"
+  >
+    <div class="container plan" appReveal>
+      <p class="eyebrow">{{ number(i) }} · {{ section.title }}</p>
+      <h2 [id]="section.id + '-title'" class="section-title">{{ section.title }}</h2>
+      <p class="plan__note"><span class="plan__badge">To come</span> {{ section.plan }}</p>
+    </div>
+  </section>
+}
