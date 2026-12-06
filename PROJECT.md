@@ -280,7 +280,9 @@ needles and human tissue, written up while the project is still under way.
   starts as its planned sections (introduction, intended outcomes, simulator design and build,
   topologies tested, tissue layers, test results, assessment, findings, artifacts and code), each
   showing what it will cover, and fills in as the work does.
-- **Simulator:** a separately developed, validated C++ simulator produces the results; the page
+- **Simulator:** a separately developed, validated C++ simulator
+  ([electromagnetic_tissue_simulator](https://github.com/zachfejes/electromagnetic_tissue_simulator))
+  produces the results; the page
   visualizes its outputs. How those outputs reach the page (e.g. exported data files committed
   next to the page) is decided once the first results exist.
 - **Design:** plain site styling for now. Pieces from Armada are extracted only when this page

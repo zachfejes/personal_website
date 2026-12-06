@@ -25,6 +25,9 @@
       <p class="eyebrow">{{ number(i) }} · {{ section.title }}</p>
       <h2 [id]="section.id + '-title'" class="section-title">{{ section.title }}</h2>
       <p class="plan__note"><span class="plan__badge">To come</span> {{ section.plan }}</p>
+      @if (section.link; as link) {
+        <a class="btn btn--ghost" [href]="link.href" rel="noopener">{{ link.label }}</a>
+      }
     </div>
   </section>
 }

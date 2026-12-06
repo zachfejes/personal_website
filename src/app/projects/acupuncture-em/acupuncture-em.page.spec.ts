@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/angular';
-import { AcupunctureEmPage } from './acupuncture-em.page';
+import { AcupunctureEmPage, SIMULATOR_REPO } from './acupuncture-em.page';
 
 describe('AcupunctureEmPage', () => {
   it('shows the planned sections in order, numbered', async () => {
@@ -18,5 +18,11 @@ describe('AcupunctureEmPage', () => {
     ]);
     expect(screen.getByText('01 · Introduction')).toBeTruthy();
     expect(screen.getByText('09 · Artifacts and code')).toBeTruthy();
+  });
+
+  it('links to the simulator’s code', async () => {
+    await render(AcupunctureEmPage);
+    const link = screen.getByRole('link', { name: /simulator on github/i });
+    expect(link.getAttribute('href')).toBe(SIMULATOR_REPO);
   });
 });

@@ -11,7 +11,12 @@ interface PlannedSection {
   title: string;
   /** What will go here, shown until the section is written. */
   plan: string;
+  /** Somewhere to go already, e.g. the code. */
+  link?: { label: string; href: string };
 }
+
+/** The simulator behind this write-up, developed and validated separately. */
+export const SIMULATOR_REPO = 'https://github.com/zachfejes/electromagnetic_tissue_simulator';
 
 /**
  * The sections the write-up is planned to have, in order. Each shows its plan until it's written;
@@ -62,6 +67,7 @@ const SECTIONS: readonly PlannedSection[] = [
     id: 'artifacts',
     title: 'Artifacts and code',
     plan: 'The simulator’s source on GitHub, and the data behind the charts on this page.',
+    link: { label: 'Electromagnetic Tissue Simulator on GitHub', href: SIMULATOR_REPO },
   },
 ];
 
