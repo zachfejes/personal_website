@@ -69,57 +69,67 @@ def stack_geometry(scale, gap):
         out.append((z - t * scale, z)); z -= t * scale + gap
     return out
 
-def exploded(bg, ink, faint, fill, accent=None, hi=None, needle=False, numbered=False, title=''):
-    scale, gap = 2.0, 26
-    geo = stack_geometry(scale, gap)
-    zt = geo[0][1]
-    o = (330, TOP + zt + (40 if needle else 0))
+# Animation (animated SVG only): the stack starts closed, opens to its exploded spacing, then the
+# labels appear one by one from the top, then the group brackets, then the title.
+HOLD_S = 0.6           # closed stack on screen before it opens
+SPREAD_S = 1.8         # how long the layers take to reach their spacing
+LABEL_STEP_S = 0.15    # delay between one label and the next
+REVEAL_S = 0.5         # fade-in of each label, bracket and the title
+GAP = 26               # space between layers in the exploded stack
+SCALE = 2.0            # drawn units per unit of LAYERS thickness
+
+def style():
+    """CSS for the animated SVG. Each layer is offset by --dy (closed) and eases to 0; each label
+    fades in after --d seconds. With reduced motion, the final state shows straight away."""
+    return (
+        "<style>"
+        f".layer{{animation:spread {SPREAD_S}s cubic-bezier(.65,0,.25,1) {HOLD_S}s both}}"
+        "@keyframes spread{from{transform:translateY(var(--dy))}}"
+        f".reveal{{animation:reveal {REVEAL_S}s ease-out both;animation-delay:var(--d)}}"
+        "@keyframes reveal{from{opacity:0;transform:translateX(-6px)}}"
+        "@media (prefers-reduced-motion:reduce){.layer,.reveal{animation:none}}"
+        "</style>"
+    )
+
+def wrap(body, animated, cls, var, value):
+    """Wrap part of the drawing in a group the animation can address (no-op when static)."""
+    return f"<g class='{cls}' style='{var}:{value}'>{body}</g>" if animated else body
+
+def diagram(bg, ink, faint, fill, title, animated=False):
+    geo = stack_geometry(SCALE, GAP)
+    n = len(LAYERS)
+    o = (330, TOP + geo[0][1])
     h = int(o[1] + (W + D) * S + 50)
+    labels_at = HOLD_S + SPREAD_S                      # labels start once the stack is open
+    groups_at = labels_at + n * LABEL_STEP_S           # then the group brackets
+    title_at = groups_at + len(GROUPS) * LABEL_STEP_S  # then the title
     body = []
+    guides = []
     for (x, y) in ((0, 0), (W, 0), (0, D), (W, D)):
         a, b = P(x, y, geo[1][1], o), P(x, y, geo[-1][1], o)
-        body.append(f"<line x1='{a[0]:.1f}' y1='{a[1]:.1f}' x2='{b[0]:.1f}' y2='{b[1]:.1f}' stroke='{faint}' stroke-dasharray='2 4' stroke-width='0.8'/>")
-    nx, ny = W * 0.45, D * 0.45
-    for i in reversed(range(len(LAYERS))):
-        label, t, pat = LAYERS[i]; z0, z1 = geo[i]
-        acc = accent if hi == i else None
-        body.append(faded(i, z0, z1, o, pat, ink, fill) if i in FADE else slab(0, 0, W, D, z0, z1, o, pat, ink, fill, accent=acc, sw=1.5 if acc else 1))
-        if needle:
-            above = z1 + (gap if i else 70)
-            a = P(nx, ny, above, o); b = P(nx, ny, z1, o)
-            body.append(f"<line x1='{a[0]:.1f}' y1='{a[1]:.1f}' x2='{b[0]:.1f}' y2='{b[1]:.1f}' stroke='{accent}' stroke-width='1.6'/>")
-            body.append(f"<ellipse cx='{b[0]:.1f}' cy='{b[1]:.1f}' rx='6' ry='3.4' fill='none' stroke='{accent}' stroke-width='1'/>")
-    if needle:
-        # The needle seen through the stack (x-ray): dashed through the layers, its tip in the
-        # highlighted layer.
-        tip_z = (geo[hi][0] + geo[hi][1]) / 2
-        a = P(nx, ny, geo[0][1], o); b = P(nx, ny, tip_z, o)
-        body.append(f"<line x1='{a[0]:.1f}' y1='{a[1]:.1f}' x2='{b[0]:.1f}' y2='{b[1]:.1f}' stroke='{accent}' stroke-width='1.3' stroke-dasharray='4 3'/>")
-        for z0, z1 in geo[: hi + 1]:
-            c = P(nx, ny, min(z1, geo[0][1]), o)
-            body.append(f"<ellipse cx='{c[0]:.1f}' cy='{c[1]:.1f}' rx='6' ry='3.4' fill='none' stroke='{accent}' stroke-width='0.9' stroke-dasharray='2 2'/>")
-        body.append(f"<circle cx='{b[0]:.1f}' cy='{b[1]:.1f}' r='3' fill='{accent}'/>")
-        body.append(text(b[0] - 12, b[1] + 4, 'TIP', accent, 9, 'end'))
+        guides.append(f"<line x1='{a[0]:.1f}' y1='{a[1]:.1f}' x2='{b[0]:.1f}' y2='{b[1]:.1f}' stroke='{faint}' stroke-dasharray='2 4' stroke-width='0.8'/>")
+    body.append(wrap(''.join(guides), animated, 'reveal', '--d', f'{labels_at:.2f}s'))
+    for i in reversed(range(n)):  # bottom up, so each layer covers the one below
+        _, _, pat = LAYERS[i]; z0, z1 = geo[i]
+        layer = faded(i, z0, z1, o, pat, ink, fill) if i in FADE else slab(0, 0, W, D, z0, z1, o, pat, ink, fill)
+        # Closed: no gaps, centred on the open stack, so it opens both up and down.
+        body.append(wrap(layer, animated, 'layer', '--dy', f'{GAP * ((n - 1) / 2 - i):.0f}px'))
     lx = 650
-    for i, ((label, t, pat), (z0, z1)) in enumerate(zip(LAYERS, geo)):
-        acc = accent if hi == i else None
+    for i, ((label, _, _), (z0, z1)) in enumerate(zip(LAYERS, geo)):
         anchor = P(W, D * 0.55, (z0 + z1) / 2, o)
-        body.append(f"<circle cx='{anchor[0]:.1f}' cy='{anchor[1]:.1f}' r='2.2' fill='{acc or ink}'/>")
-        body.append(f"<line x1='{anchor[0]:.1f}' y1='{anchor[1]:.1f}' x2='{lx-14}' y2='{anchor[1]:.1f}' stroke='{faint}' stroke-width='0.8'/>")
-        if i == 0:
-            pass
-        elif numbered:
-            body.append(f"<circle cx='{lx}' cy='{anchor[1]:.1f}' r='9' fill='none' stroke='{acc or ink}' stroke-width='1'/>" + text(lx + (0.6 if i >= 10 else 0), anchor[1] + 3.1, f'{i}', acc or ink, 9 if i < 10 else 7.5, 'middle', ls=0 if i >= 10 else 1.2))
-        else:
-            body.append(text(lx - 6, anchor[1] + 3.3, f'{i+1:02d}', acc or faint, 9))
-        body.append(text(lx + 20, anchor[1] + 0.5, label.upper(), acc or ink, 10))
-        body.append(text(lx + 20, anchor[1] + 13, MM[i], faint, 8))
-    body.append(text(40, 50, title, ink, 14, weight=500, ls=2.5))
-    body.append(text(40, 70, SUBTITLE, faint, 8.5))
-    if needle:
-        tip = P(nx, ny, geo[0][1] + 70, o)
-        body.append(text(tip[0] - 12, tip[1] - 6, 'NEEDLE', accent, 9, 'end'))
-    return svg(880, h, bg, ''.join(body), ink, faint)
+        part = [f"<circle cx='{anchor[0]:.1f}' cy='{anchor[1]:.1f}' r='2.2' fill='{ink}'/>",
+                f"<line x1='{anchor[0]:.1f}' y1='{anchor[1]:.1f}' x2='{lx-14}' y2='{anchor[1]:.1f}' stroke='{faint}' stroke-width='0.8'/>"]
+        if i:  # air is not numbered; tissue layers count from 1
+            two = i >= 10
+            part.append(f"<circle cx='{lx}' cy='{anchor[1]:.1f}' r='9' fill='none' stroke='{ink}' stroke-width='1'/>"
+                        + text(lx + (0.6 if two else 0), anchor[1] + 3.1, f'{i}', ink, 7.5 if two else 9, 'middle', ls=0 if two else 1.2))
+        part.append(text(lx + 20, anchor[1] + 0.5, label.upper(), ink, 10))
+        part.append(text(lx + 20, anchor[1] + 13, MM[i], faint, 8))
+        body.append(wrap(''.join(part), animated, 'reveal', '--d', f'{labels_at + i * LABEL_STEP_S:.2f}s'))
+    body.append(groups(geo, o, ink, faint, animated, groups_at))
+    heading = text(40, 50, title, ink, 14, weight=500, ls=2.5) + text(40, 70, SUBTITLE, faint, 8.5)
+    body.append(wrap(heading, animated, 'reveal', '--d', f'{title_at:.2f}s'))
+    return svg(880, h, bg, (style() if animated else '') + ''.join(body), ink, faint)
 
 
 # Scalp to brain. Drawn thickness = max(4, 5 x typical mm), so the thinnest membranes stay visible.
@@ -142,18 +152,17 @@ MM = [f'≈ {mm:g} mm' if mm else ('continues above' if n == 'Air' else 'continu
 SUBTITLE = 'ELEVEN TISSUE LAYERS · THICKNESS ILLUSTRATIVE, NOT TO SCALE'
 GROUPS = [('SCALP', 1, 5), ('SKULL', 6, 6), ('MENINGES', 7, 10), ('BRAIN', 11, 11)]
 
-def with_groups(svgtext, ink, faint):
-    geo = stack_geometry(2.0, 26)
-    o = (330, TOP + geo[0][1])
+def groups(geo, o, ink, faint, animated, start):
+    """Brackets on the left naming each group of layers."""
     out = []
     bx = P(0, D, 0, o)[0] - 34
-    for name, a, b in GROUPS:
+    for k, (name, a, b) in enumerate(GROUPS):
         y0 = P(0, D, geo[a][1], o)[1]; y1 = P(0, D, geo[b][0], o)[1]
-        out.append(f"<path d='M{bx+8} {y0:.1f}H{bx}V{y1:.1f}H{bx+8}' fill='none' stroke='{faint}' stroke-width='1'/>")
         ym = (y0 + y1) / 2
-        out.append(f"<g transform='rotate(-90 {bx-12} {ym:.1f})'>" + text(bx - 12, ym, name, ink, 10, 'middle', ls=2.5) + "</g>")
-    return svgtext.replace('</svg>', ''.join(out) + '</svg>')
-
+        part = (f"<path d='M{bx+8} {y0:.1f}H{bx}V{y1:.1f}H{bx+8}' fill='none' stroke='{faint}' stroke-width='1'/>"
+                f"<g transform='rotate(-90 {bx-12} {ym:.1f})'>" + text(bx - 12, ym, name, ink, 10, 'middle', ls=2.5) + "</g>")
+        out.append(wrap(part, animated, 'reveal', '--d', f'{start + k * LABEL_STEP_S:.2f}s'))
+    return ''.join(out)
 
 FADE = {0: 'up', len(LAYERS) - 1: 'down'}
 
@@ -187,5 +196,6 @@ def faded(i, z0, z1, o, pat, ink, fill):
     return ''.join(out)
 
 ink, faint = '#cfdde3', '#5f7884'
-out = Path(__file__).with_name('tissue-layers.svg')
-out.write_text(with_groups(exploded('#0b1016', ink, faint, '#0b1016', numbered=True, title='SCALP TO BRAIN'), ink, faint))
+here = Path(__file__).parent
+for name, animated in (('tissue-layers.svg', False), ('tissue-layers-animated.svg', True)):
+    (here / name).write_text(diagram('#0b1016', ink, faint, '#0b1016', 'SCALP TO BRAIN', animated))
