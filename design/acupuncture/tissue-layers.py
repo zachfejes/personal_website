@@ -60,7 +60,8 @@ def svg(w, h, bg, body, ink, faint):
     return f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {w} {h}' width='{w}' height='{h}'><defs>{patterns(ink, faint)}</defs><rect width='{w}' height='{h}' fill='{bg}'/>{body}</svg>"
 
 W = D = 150
-TOP = 110  # room above the drawing for the title
+TOP = 40  # room above the drawing, where the air fades out
+FIGURE = 1  # figure number in the caption, for referring to it from the text
 
 def stack_geometry(scale, gap):
     """(z0, z1) per layer, top layer first, with z=0 at the bottom of the stack."""
@@ -70,11 +71,11 @@ def stack_geometry(scale, gap):
     return out
 
 # Animation (animated SVG only): the stack starts closed, opens to its exploded spacing, then the
-# labels appear one by one from the top, then the group brackets, then the title.
+# labels appear one by one from the top, then the group brackets, then the figure caption.
 HOLD_S = 0.6           # closed stack on screen before it opens
 SPREAD_S = 1.8         # how long the layers take to reach their spacing
 LABEL_STEP_S = 0.15    # delay between one label and the next
-REVEAL_S = 0.5         # fade-in of each label, bracket and the title
+REVEAL_S = 0.5         # fade-in of each label, bracket and the caption
 GAP = 26               # space between layers in the exploded stack
 SCALE = 2.0            # drawn units per unit of LAYERS thickness
 
@@ -99,10 +100,11 @@ def diagram(bg, ink, faint, fill, title, animated=False):
     geo = stack_geometry(SCALE, GAP)
     n = len(LAYERS)
     o = (330, TOP + geo[0][1])
-    h = int(o[1] + (W + D) * S + 50)
+    bottom = o[1] + (W + D) * S  # lowest point of the drawing (front corner of the brain)
+    h = int(bottom + 90)
     labels_at = HOLD_S + SPREAD_S                      # labels start once the stack is open
     groups_at = labels_at + n * LABEL_STEP_S           # then the group brackets
-    title_at = groups_at + len(GROUPS) * LABEL_STEP_S  # then the title
+    caption_at = groups_at + len(GROUPS) * LABEL_STEP_S  # then the caption
     body = []
     guides = []
     for (x, y) in ((0, 0), (W, 0), (0, D), (W, D)):
@@ -127,8 +129,11 @@ def diagram(bg, ink, faint, fill, title, animated=False):
         part.append(text(lx + 20, anchor[1] + 13, MM[i], faint, 8))
         body.append(wrap(''.join(part), animated, 'reveal', '--d', f'{labels_at + i * LABEL_STEP_S:.2f}s'))
     body.append(groups(geo, o, ink, faint, animated, groups_at))
-    heading = text(40, 50, title, ink, 14, weight=500, ls=2.5) + text(40, 70, SUBTITLE, faint, 8.5)
-    body.append(wrap(heading, animated, 'reveal', '--d', f'{title_at:.2f}s'))
+    # Figure caption beneath the drawing, under a rule, so the text can refer to it.
+    caption = (f"<line x1='40' y1='{bottom + 24:.1f}' x2='840' y2='{bottom + 24:.1f}' stroke='{faint}' stroke-width='0.8'/>"
+               + text(40, bottom + 50, f'FIGURE {FIGURE} · {title}', ink, 12, weight=500, ls=2.5)
+               + text(40, bottom + 70, SUBTITLE, faint, 8.5))
+    body.append(wrap(caption, animated, 'reveal', '--d', f'{caption_at:.2f}s'))
     return svg(880, h, bg, (style() if animated else '') + ''.join(body), ink, faint)
 
 
