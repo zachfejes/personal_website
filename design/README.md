@@ -12,6 +12,7 @@ of the Angular app.
 
 | `armada/mockup/mockup.html` | The agreed Armada Scaling layout ("drawing sheet"), round 4–5, with the full copy. Static HTML; open it from this folder (it loads fonts and KaTeX from `node_modules`). Add `?open=1` to see the phone field notes opened. |
 | `armada/screenshots/` | Screenshots of each round of Armada mock-ups: the three directions, hero edges, rounds 3–5 on desktop and phone. |
+| `acupuncture/tissue-layers.svg` | Working idea for the acupuncture page's "Tissue layers" section: an isometric line-art stack from air to brain, in four groups, captioned as Figure 1 so the text can refer to it. Thicknesses are rough placeholders. `tissue-layers-animated.svg` is the same drawing animated: the closed stack opens, then the labels appear. Regenerate both with `python3 tissue-layers.py`. |
 
 To restore the baseline: open the snapshot tuner in a browser, pick "E2 Baseline · fluid", and paste
 the values from `hero-baseline.json`, or republish the snapshot file as the artifact.

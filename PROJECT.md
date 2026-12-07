@@ -271,6 +271,25 @@ Built for Armada and kept in `projects/armada-scaling/` until a second project p
 - **Armada only:** the calculator, the candidate-forms table, the convex-bowl diagram, the ship
   data and analysis, and `design.ts` (each page has its own; the tuner panel is already shared).
 
+## In progress: Electromagnetic Effects in Acupuncture
+
+Working title. A simulator for the electromagnetic interaction between electrified acupuncture
+needles and human tissue, written up while the project is still under way.
+
+- **Page:** `projects/acupuncture-em/`, registered as a draft (staging only, never listed). It
+  starts as its planned sections (introduction, intended outcomes, simulator design and build,
+  topologies tested, tissue layers, test results, assessment, findings, artifacts and code), each
+  showing what it will cover, and fills in as the work does.
+- **Simulator:** a separately developed, validated C++ simulator
+  ([electromagnetic_tissue_simulator](https://github.com/zachfejes/electromagnetic_tissue_simulator))
+  produces the results; the page
+  visualizes its outputs. How those outputs reach the page (e.g. exported data files committed
+  next to the page) is decided once the first results exist.
+- **Design:** plain site styling for now. Pieces from Armada are extracted only when this page
+  needs them (see [Likely reuse candidates](#likely-reuse-candidates)).
+- **Concept page:** `projects/needle-antenna/` ("A Needle, Driven") was a first pass at the
+  physics; it stays a draft and is expected to be deleted.
+
 ## Project backlog
 
 Future write-ups to add after Armada Scaling. HI-SEAS Analog Mission (3) and PADI Advanced Open

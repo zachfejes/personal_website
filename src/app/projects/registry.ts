@@ -23,6 +23,26 @@ export const PROJECTS: readonly Project[] = [
     art: 'station',
   },
   {
+    slug: 'acupuncture-em',
+    status: 'draft',
+    page: () => import('./acupuncture-em/acupuncture-em.page').then((m) => m.AcupunctureEmPage),
+    timeline: { start: '2026-11' },
+    title: 'Electromagnetic Effects in Acupuncture',
+    category: 'Research · Electromagnetics',
+    summary:
+      'Building a simulator to predict how electrified acupuncture needles interact, electromagnetically, with human tissue.',
+    tags: [
+      'Health',
+      'Electromagnetics',
+      'Physics',
+      'Simulation',
+      'Software',
+      'Visualization',
+      'Research',
+    ],
+    art: 'contours',
+  },
+  {
     slug: 'needle-antenna',
     status: 'draft',
     page: () => import('./needle-antenna/needle-antenna.page').then((m) => m.NeedleAntennaPage),

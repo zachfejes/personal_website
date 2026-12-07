@@ -1,0 +1,32 @@
+// Plain site styling for now: the visual direction is decided once there's content to design for.
+.hero__copy,
+.plan {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  max-width: 52rem;
+}
+
+.hero .tags li {
+  border-color: color-mix(in srgb, var(--color-on-dark) 35%, transparent);
+  color: var(--color-on-dark);
+}
+
+.plan__note {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  opacity: 0.85;
+}
+
+.plan__badge {
+  margin-right: 0.5rem;
+  padding: 0.1rem 0.45rem;
+  border: 1px dashed currentcolor;
+  border-radius: var(--radius);
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
