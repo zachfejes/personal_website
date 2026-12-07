@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C · Field story</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  :root { --night: #0b1016; --cyan: #6fd3e0; --line: rgb(207 221 227 / 14%); --soft: #9fb3bd; }
+  body { background: var(--night); color: #dfe8ec; }
+  .hero { position: relative; height: 820px; overflow: hidden; }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(11 16 22 / 70%) 0%, transparent 18%, transparent 55%, var(--night) 100%); }
+  .hero .site-nav { position: relative; z-index: 2; }
+  .hero-text { position: absolute; z-index: 2; left: 80px; right: 80px; bottom: 50px; display: grid; grid-template-columns: 1.15fr 1fr 1fr 1fr; gap: 34px; align-items: end; }
+  .hero-text .meta { font: 11px var(--label); letter-spacing: .3em; color: var(--soft); border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 14px; }
+  .hero-text h1 { font: 300 50px/1.02 var(--display); letter-spacing: .01em; color: var(--cyan); text-transform: uppercase; }
+  .hero-text h3 { font: italic 400 19px var(--accent); margin-bottom: 8px; color: #fff; }
+  .hero-text p { font-size: 12.5px; color: var(--soft); line-height: 1.55; }
+  .sheet { position: relative; max-width: 1240px; margin: 0 auto; padding: 0 60px 80px 120px; }
+  .sheet::before { content: ''; position: absolute; left: 70px; top: 20px; bottom: 80px; border-left: 1px solid var(--line); }
+  section { position: relative; padding-top: 90px; }
+  .mark { position: absolute; left: -58px; top: 96px; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--cyan); background: var(--night); }
+  .mark::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: #e3a857; }
+  .eyebrow { font: 11px var(--label); letter-spacing: .22em; color: var(--cyan); text-transform: uppercase; }
+  h2 { font: 400 34px var(--display); margin: 10px 0 22px; }
+  .lede { font-size: 19px; line-height: 1.6; max-width: 760px; color: #dfe8ec; }
+  .val { color: #e3a857; border-bottom: 1px dashed #e3a857; cursor: ew-resize; font-family: var(--label); font-size: .85em; padding: 0 2px; }
+  .note { font: 11px var(--label); letter-spacing: .08em; color: var(--soft); margin-top: 12px; }
+  .scrolly { display: grid; grid-template-columns: 380px 1fr; gap: 50px; }
+  .steps { display: grid; gap: 26px; padding: 30px 0 200px; }
+  .step { border-left: 2px solid var(--line); padding: 6px 0 6px 18px; color: var(--soft); }
+  .step.on { border-color: #e3a857; color: #dfe8ec; }
+  .step b { display: block; font: 11px var(--label); letter-spacing: .18em; color: var(--cyan); margin-bottom: 6px; }
+  .sticky { position: sticky; top: 30px; align-self: start; }
+  .sticky canvas { width: 100%; border: 1px solid var(--line); }
+  .sticky .tag { display: flex; justify-content: space-between; font: 10.5px var(--label); letter-spacing: .14em; color: var(--soft); margin-top: 10px; }
+  .dots i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--soft); margin-left: 6px; }
+  .dots i.on { background: #e3a857; border-color: #e3a857; }
+  .row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .row4 canvas { width: 100%; border: 1px solid var(--line); }
+  .row4 p { font: 10.5px var(--label); letter-spacing: .12em; color: var(--soft); margin-top: 8px; }
+  .fig { display: grid; grid-template-columns: 1fr 300px; gap: 40px; align-items: center; }
+  .fig img { width: 100%; }
+  .side p { color: var(--soft); font-size: 14px; }
+  .side p + p { margin-top: 12px; }
+  .pull { font: italic 400 30px/1.3 var(--accent); color: #fff; border-left: 2px solid #e3a857; padding-left: 22px; margin: 14px 0; max-width: 820px; }
+  .find { display: grid; grid-template-columns: 70px 1fr; gap: 18px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .find b { font: 300 40px var(--display); color: var(--cyan); }
+  .repo { display: inline-flex; gap: 14px; align-items: center; padding: 14px 18px; border: 1px solid var(--line); font: 12px var(--label); letter-spacing: .1em; }
+</style>
+</head>
+<body>
+<div class="mock-tag">C · FIELD STORY</div>
+<header class="hero">
+  <canvas id="hero" width="1440" height="820"></canvas>
+  <nav class="site-nav">Zach Fejes <div><span>PROJECTS</span><span>ABOUT</span><span>CONTACT</span></div></nav>
+  <div class="hero-text">
+    <div><div class="meta">SIMULATION · ELECTROMAGNETICS · ONGOING</div><h1>Electromagnetic effects in acupuncture</h1></div>
+    <div><h3>What happens?</h3><p>Two needles, a small current between them. The field fans out through the scalp: but how far, and into which layers?</p></div>
+    <div><h3>Why simulate it?</h3><p>Tissue can't be probed layer by layer in a living head. A validated simulator can map the field everywhere at once.</p></div>
+    <div><h3>Where it stands</h3><p>The simulator is being built and validated. This page fills in as results arrive.</p></div>
+  </div>
+</header>
+
+<main class="sheet">
+  <section><span class="mark"></span><span class="eyebrow">01 · Introduction</span><h2>A small current, a layered target</h2>
+    <p class="lede">With two needles <span class="val">30 mm</span> apart at <span class="val">25°</span>, driven at <span class="val">4 mA</span>, about <span class="val">71 %</span> of the current stays in the scalp. Drag any amber value to change it, and the figures follow.</p>
+    <p class="note">CONTROLS LIVE IN THE TEXT: NUMBERS YOU CAN DRAG, NOT A PANEL OF SLIDERS</p>
+  </section>
+
+  <section><span class="mark"></span><span class="eyebrow">02 · Intended outcomes</span><h2>What I expect to find</h2>
+    <p class="pull">Most of the current stays above the galea; the needles' angle matters more than their depth.</p>
+    <p class="note">PREDICTIONS, CHECKED OFF IN SECTION 08</p>
+  </section>
+
+  <section><span class="mark"></span><span class="eyebrow">03 · Simulator design and build</span><h2>How the simulator turns geometry into fields</h2>
+    <svg id="sankey"></svg>
+    <p class="note">AMBER: THE PATH TO THE FIELD MAPS ON THIS PAGE. HOVER A STAGE TO PICK OUT ITS OWN THREAD.</p>
+  </section>
+
+  <section><span class="mark"></span><span class="eyebrow">04 · Topologies tested</span><h2>Four ways to place the needles</h2>
+    <div class="row4">
+      <div><canvas data-t="monopolar" width="560" height="560"></canvas><p>MONOPOLAR</p></div>
+      <div><canvas data-t="bipolar" width="560" height="560"></canvas><p>BIPOLAR · 25°</p></div>
+      <div><canvas data-t="shallow" width="560" height="560"></canvas><p>BIPOLAR · 15°</p></div>
+      <div><canvas data-t="steep" width="560" height="560"></canvas><p>BIPOLAR · 30°</p></div>
+    </div>
+  </section>
+
+  <section><span class="mark"></span><span class="eyebrow">05 · Tissue layers</span><h2>Eleven layers between the skin and the brain</h2>
+    <div class="fig"><img src="fig-c.svg" alt=""><div class="side"><p>The scalp's five layers, the skull, the four meninges and the brain. Each has its own conductivity, and the field changes at every boundary.</p><p class="ph">Layer notes to come.</p></div></div>
+  </section>
+
+  <section><span class="mark"></span><span class="eyebrow">06 · Test results</span><h2>Following the field down</h2>
+    <div class="scrolly">
+      <div class="steps">
+        <div class="step"><b>STEP 1 · SKIN</b>The field is strongest at the needle tips, just under the skin.</div>
+        <div class="step on"><b>STEP 2 · GALEA</b>The tough fibrous sheet holds most of the current above it.</div>
+        <div class="step"><b>STEP 3 · BONE</b>Only a few percent crosses the skull.</div>
+        <div class="step"><b>STEP 4 · CSF</b>The fluid below the arachnoid spreads what gets through.</div>
+      </div>
+      <div class="sticky"><canvas id="sticky" width="1300" height="760"></canvas>
+        <div class="tag"><span>STICKY FIGURE · CHANGES AS EACH STEP SCROLLS PAST</span><span class="dots"><i></i><i class="on"></i><i></i><i></i></span></div></div>
+    </div>
+    <svg id="radial" style="margin-top:20px"></svg>
+    <p class="note" style="text-align:center">SHARE OF ABSORBED POWER BY LAYER, ACROSS FREQUENCY · TIDE-CHART LAYOUT</p>
+  </section>
+
+  <section><span class="mark"></span><span class="eyebrow">07 · 08 · Assessment and findings</span><h2>What it means</h2>
+    <div class="find"><b>01</b><p class="ph">Finding to come, with its number.</p></div>
+    <div class="find"><b>02</b><p class="ph">Finding to come.</p></div>
+    <div class="find"><b>03</b><p class="ph">Finding to come.</p></div>
+  </section>
+
+  <section><span class="mark"></span><span class="eyebrow">09 · Artifacts and code</span><h2>The simulator</h2>
+    <span class="repo">ELECTROMAGNETIC_TISSUE_SIMULATOR · C++ <span style="color:#e3a857">GITHUB →</span></span>
+  </section>
+</main>
+<script type="module">
+  import { fieldLines, fieldMap, sankey, radialSweep, EMBER } from './viz.js';
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const gold = [255, 204, 90], violet = [168, 86, 220], blue = [70, 140, 255];
+  const spectrum = (t) => (t < 0.5 ? mix(gold, violet, t * 2) : mix(violet, blue, (t - 0.5) * 2));
+  fieldLines(document.getElementById('hero'), { topology: 'bipolar', surface: 0.45, lines: 140, bg: '#0b1016', palette: spectrum });
+  sankey(document.getElementById('sankey'), { width: 1060, height: 340, style: 'line', ink: '#dfe8ec', faint: 'rgb(207 221 227 / 0.45)', color: () => [159, 179, 189], highlight: [0, 1, 4, 5, 6, 9] });
+  const dark = (t) => EMBER(Math.pow(t, 1.7) * 0.92);
+  document.querySelectorAll('[data-t]').forEach((cv) => fieldMap(cv, { topology: cv.dataset.t, lines: 40, map: dark, lineColor: spectrum, lineAlpha: 0.55, boundaryColor: 'rgb(207 221 227 / 0.14)' }));
+  fieldMap(document.getElementById('sticky'), { lines: 50, map: dark, lineColor: spectrum, lineAlpha: 0.6, highlight: 2 });
+  radialSweep(document.getElementById('radial'), { width: 1060, height: 520, ink: '#dfe8ec', color: (t) => spectrum(t) });
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+/* Shared by the layout mock-ups: the site's fonts (from node_modules) and the needle page's palettes. */
+@font-face { font-family: 'Bricolage'; src: url('../../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2'); font-weight: 200 800; }
+@font-face { font-family: 'Manrope'; src: url('../../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2'); font-weight: 200 800; }
+@font-face { font-family: 'JetBrains'; src: url('../../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2'); font-weight: 100 800; }
+@font-face { font-family: 'Instrument'; src: url('../../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2'); font-style: italic; }
+:root {
+  --ink: #141917; --paper: #e6e0d2; --amber: #e3a857; --on-dark: #ece5d6; --muted: #aaa99a;
+  --display: 'Bricolage', system-ui, sans-serif; --body: 'Manrope', system-ui, sans-serif;
+  --label: 'JetBrains', ui-monospace, monospace; --accent: 'Instrument', Georgia, serif;
+  --ember: linear-gradient(90deg, #0c0f0e, #1d1830, #4a1d4a, #8c2a45, #c8503a, #e88a3c, #f4c766, #fbf1cf);
+  --tide: linear-gradient(90deg, #bdf0f2, #4bb3c4, #1b5560, #0e1312, #6b4214, #d99a45, #fae3b0);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--body); color: var(--on-dark); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--display); font-weight: 500; margin: 0; }
+p { margin: 0; line-height: 1.6; }
+.mono { font-family: var(--label); letter-spacing: 0.12em; text-transform: uppercase; font-size: 11px; }
+.ph { color: var(--muted); font-style: italic; }
+canvas, svg { display: block; }
+.site-nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 40px; font-family: var(--display); font-size: 17px; }
+.site-nav span { font-family: var(--label); font-size: 10px; letter-spacing: 0.2em; color: var(--muted); margin-left: 28px; }
+.mock-tag { position: fixed; right: 12px; bottom: 12px; z-index: 9; font-family: var(--label); font-size: 10px; letter-spacing: .15em; padding: 6px 10px; border: 1px solid currentColor; background: rgb(0 0 0 / 50%); color: var(--amber); }

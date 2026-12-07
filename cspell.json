@@ -10,7 +10,8 @@
     "design/hero-baseline.json",
     "src/environments/**",
     "public/**",
-    "design/armada/mockup/**"
+    "design/armada/mockup/**",
+    "design/acupuncture/mockup/**"
   ],
   "dictionaries": ["typescript", "node", "css", "html", "softwareTerms", "companies", "misc"],
   "words": [

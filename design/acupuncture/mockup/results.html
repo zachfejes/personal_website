@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results · the wave through the layers</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* The needle page's section 02, adapted: the tissue column instead of the antenna. */
+  :root { --night: #0b1016; --line: rgb(207 221 227 / 14%); --soft: #9fb3bd; --panel: #10161d; }
+  body { background: var(--night); color: #dfe8ec; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 50px 50px 70px; }
+  .eyebrow { font: 11px var(--label); letter-spacing: .22em; color: #6fd3e0; text-transform: uppercase; }
+  h2 { font: 400 32px var(--display); margin: 10px 0 14px; }
+  .lede { font-size: 15.5px; line-height: 1.65; color: rgb(223 232 236 / 88%); max-width: 900px; }
+  .clock { display: flex; align-items: center; gap: 14px; margin: 26px 0 12px; font: 11px var(--label); letter-spacing: .12em; color: var(--soft); }
+  .clock button { font: 11px var(--label); letter-spacing: .12em; padding: 6px 12px; border: 1px solid var(--line); background: var(--panel); color: #dfe8ec; border-radius: 3px; }
+  .dial { width: 22px; height: 22px; }
+  .clock b { color: #e3a857; font-weight: 400; min-width: 70px; }
+  .strip { border: 1px solid var(--line); background: var(--panel); padding: 14px 16px 10px; border-radius: 3px; }
+  .strip canvas { width: 100%; display: block; }
+  .strip .cap { display: flex; justify-content: space-between; margin-top: 8px; font: 10px var(--label); letter-spacing: .1em; color: var(--soft); }
+  .legend { width: 200px; height: 6px; border-radius: 2px; background: var(--ember); display: inline-block; vertical-align: middle; margin: 0 8px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  figure { margin: 0; border: 1px solid var(--line); background: var(--panel); border-radius: 3px; padding: 12px 14px 10px; }
+  figure.full { margin-top: 18px; }
+  figcaption { font-size: 12.5px; color: var(--soft); margin-top: 6px; }
+  .key { display: flex; gap: 16px; font: 10px var(--label); letter-spacing: .08em; color: var(--soft); margin-top: 4px; }
+  .key i { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; }
+  .key i.band { height: 8px; opacity: .35; }
+  dl.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 22px 0 0; border-radius: 3px; overflow: hidden; }
+  dl.facts div { background: var(--panel); padding: 12px 14px; display: flex; justify-content: space-between; gap: 10px; }
+  dt { font-size: 12.5px; color: var(--soft); }
+  dd { margin: 0; font: 12px var(--label); }
+  .illus { margin-top: 16px; font: 10px var(--label); letter-spacing: .12em; color: #ff8a6b; }
+</style>
+</head>
+<body>
+<div class="mock-tag">RESULTS MODULE</div>
+<div class="wrap">
+  <span class="eyebrow">06 · Test results</span>
+  <h2>The wave through the layers</h2>
+  <p class="lede">
+    The needles set up an oscillating potential in the scalp. Each layer conducts and stores charge differently, so as the
+    wave passes down through the tissue it shrinks at a different rate in each, and falls behind in phase: the bone
+    takes the most, the cerebrospinal fluid the least. The charts run from the skin (left) to the brain (right), shaded
+    by layer. Shaded bands are the envelopes; the solid lines are the instantaneous values at ωt.
+  </p>
+  <div class="clock"><button id="play">PAUSE</button><svg class="dial" viewBox="-11 -11 22 22"><circle r="10" fill="none" stroke="rgb(207 221 227 / 0.4)"/><line id="hand" x1="0" y1="0" x2="0" y2="-9" stroke="#e3a857" stroke-width="1.5"/></svg>ωt = <b id="phase">0°</b> ONE CYCLE EVERY 2 S, WHATEVER THE DRIVE FREQUENCY</div>
+  <div class="strip"><canvas id="strip" width="2160" height="150"></canvas>
+    <div class="cap"><span>THE TISSUE COLUMN LYING DOWN: SKIN AT LEFT, BRAIN AT RIGHT, COLOURED BY CURRENT DENSITY AT ωt</span><span>LOW<span class="legend"></span>HIGH</span></div></div>
+  <div class="grid-2">
+    <figure><svg id="pot"></svg><div class="key"><span><i style="background:#e3a857"></i>φ(d, t)</span><span><i class="band" style="background:#e3a857"></i>|φ(d)|</span></div><figcaption>Potential through the layers</figcaption></figure>
+    <figure><svg id="cur"></svg><div class="key"><span><i style="background:#6fd3e0"></i>J(d, t)</span><span><i class="band" style="background:#6fd3e0"></i>|J(d)|</span></div><figcaption>Current density through the layers</figcaption></figure>
+  </div>
+  <figure class="full"><svg id="needle"></svg><div class="key"><span><i style="background:#fbf1cf"></i>I(s, t)</span><span><i class="band" style="background:#fbf1cf"></i>|I(s)|</span><span>DASHED: WHERE THE SHAFT CROSSES EACH BOUNDARY</span></div><figcaption>Current along the needle's shaft, from the skin to the tip, as it leaks into each layer it passes</figcaption></figure>
+  <dl class="facts">
+    <div><dt>Drive (peak)</dt><dd>4 mA · 2 kHz</dd></div>
+    <div><dt>Half the potential gone by</dt><dd id="half">—</dd></div>
+    <div><dt>Phase lag, skin to brain</dt><dd id="lag">—</dd></div>
+    <div><dt>Reaching the brain</dt><dd id="brain">—</dd></div>
+    <div><dt>Largest drop, one layer</dt><dd id="drop">—</dd></div>
+    <div><dt>Peak current density</dt><dd id="peakj">—</dd></div>
+  </dl>
+  <p class="illus">ILLUSTRATIVE: MADE-UP LAYER CONSTANTS, TO SHOW THE FORMAT. THE REAL CURVES COME FROM THE SIMULATOR.</p>
+</div>
+<script type="module">
+  import { EMBER, rgb } from './viz.js';
+  // Layers: name, thickness in mm (Figure 1's placeholders), attenuation α and phase β per mm.
+  const LAYERS = [
+    ['Skin', 3, 0.07, 0.05], ['Connective', 4, 0.05, 0.03], ['Galea', 1, 0.14, 0.07], ['Areolar', 1.5, 0.05, 0.03],
+    ['Pericranium', 0.5, 0.12, 0.06], ['Bone', 7, 0.22, 0.11], ['Dura', 1, 0.12, 0.06], ['Arachnoid', 0.2, 0.12, 0.06],
+    ['CSF', 2, 0.015, 0.02], ['Pia', 0.1, 0.12, 0.06], ['Brain', 9.2, 0.06, 0.04],
+  ];
+  const SIGMA = [0.4, 0.6, 0.3, 0.5, 0.4, 0.1, 0.5, 0.5, 1.8, 0.5, 0.4];
+  const DEPTH = LAYERS.reduce((s, l) => s + l[1], 0);
+  const edges = []; { let d = 0; for (const l of LAYERS) { edges.push([d, d + l[1]]); d += l[1]; } }
+  const layerAt = (d) => Math.max(0, edges.findIndex(([a, b]) => d >= a && d <= b));
+  // Phasor potential: V(d) = exp(-∫(α + jβ)), sampled.
+  const N = 400, D = Array.from({ length: N }, (_, i) => (i / (N - 1)) * DEPTH);
+  const amp = [], ph = [];
+  { let a = 0, p = 0; for (let i = 0; i < N; i++) { if (i) { const k = layerAt(D[i]), h = D[i] - D[i - 1]; a += LAYERS[k][2] * h; p += LAYERS[k][3] * 4 * h; } amp.push(Math.exp(-a)); ph.push(p); } }
+  // Current density ∝ σ · |dV/dd| (illustrative), with the potential's phase plus a quarter-turn share.
+  const jamp = D.map((d, i) => { const k = layerAt(d); return SIGMA[k] * amp[i] * Math.hypot(LAYERS[k][2], LAYERS[k][3]) * 9; });
+  const jph = D.map((d, i) => ph[i] + Math.atan2(4 * LAYERS[layerAt(d)][3], LAYERS[layerAt(d)][2]));
+  // Current along the needle shaft (25°): leaks out in proportion to each layer's conductivity.
+  const SHAFT = 14 / Math.sin((25 * Math.PI) / 180); // tip at 14 mm depth
+  const S = Array.from({ length: N }, (_, i) => (i / (N - 1)) * SHAFT);
+  const iamp = [], iph = [];
+  { let q = 1, p = 0; for (let i = 0; i < N; i++) { if (i) { const k = layerAt(S[i] * Math.sin((25 * Math.PI) / 180)), h = S[i] - S[i - 1]; q -= SIGMA[k] * 0.09 * h * Math.max(q, 0.02); p += LAYERS[k][3] * 2.5 * h; } iamp.push(Math.max(0, q)); iph.push(p); } }
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, a, p) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  const GROUPS = [[0, 5, 'SCALP'], [5, 6, 'SKULL'], [6, 10, 'MENINGES'], [10, 11, 'BRAIN']];
+
+  function chart(svg, xs, amps, phs, { color, w = 540, h = 230, xMax, yLabel, boundaries, unit }) {
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const m = { l: 46, r: 10, t: 22, b: 30 };
+    const X = (x) => m.l + (x / xMax) * (w - m.l - m.r), Y = (y) => m.t + (1 - (y + 1) / 2) * (h - m.t - m.b);
+    // Layer shading (alternate) and group labels, like the needle page's media regions.
+    boundaries.forEach(([a, b], k) => { if (k % 2 === 0) mk('rect', { x: X(a), y: m.t, width: X(b) - X(a), height: h - m.t - m.b, fill: 'rgb(207 221 227 / 0.045)' }, svg); });
+    if (xMax === DEPTH) for (const [a, b, name] of GROUPS) {
+      const x0 = X(edges[a][0]), x1 = X(edges[b - 1][1]);
+      mk('line', { x1: x0 + 2, x2: x1 - 2, y1: 12, y2: 12, stroke: 'rgb(207 221 227 / 0.35)' }, svg);
+      const t = mk('text', { x: (x0 + x1) / 2, y: 9, 'text-anchor': 'middle', fill: 'rgb(207 221 227 / 0.6)', 'font-family': 'JetBrains', 'font-size': 8, 'letter-spacing': 1.2 }, svg); t.textContent = name;
+    } else boundaries.forEach(([a]) => a > 0 && mk('line', { x1: X(a), x2: X(a), y1: m.t, y2: h - m.b, stroke: 'rgb(207 221 227 / 0.3)', 'stroke-dasharray': '3 3' }, svg));
+    for (const g of [-1, 0, 1]) mk('line', { x1: m.l, x2: w - m.r, y1: Y(g), y2: Y(g), stroke: g ? 'rgb(207 221 227 / 0.1)' : 'rgb(207 221 227 / 0.35)', 'stroke-dasharray': g ? '2 4' : '' }, svg);
+    const env = 'M' + xs.map((x, i) => `${X(x).toFixed(1)} ${Y(amps[i]).toFixed(1)}`).join('L') + 'L' + xs.map((x, i) => `${X(x).toFixed(1)} ${Y(-amps[i]).toFixed(1)}`).reverse().join('L') + 'Z';
+    mk('path', { d: env, fill: color, opacity: 0.16 }, svg);
+    const line = mk('path', { fill: 'none', stroke: color, 'stroke-width': 1.7 }, svg);
+    const ticks = xMax === DEPTH ? [0, 5, 10, 15, 20, 25, 30] : [0, 10, 20, 30];
+    for (const t of ticks) { const e = mk('text', { x: X(t), y: h - 12, 'text-anchor': 'middle', fill: 'rgb(207 221 227 / 0.55)', 'font-family': 'JetBrains', 'font-size': 9 }, svg); e.textContent = `${t} mm`; }
+    const yl = mk('text', { x: 12, y: (h - m.b + m.t) / 2, 'text-anchor': 'middle', fill: 'rgb(207 221 227 / 0.55)', 'font-family': 'JetBrains', 'font-size': 9, 'letter-spacing': 1.2, transform: `rotate(-90 12 ${(h - m.b + m.t) / 2})` }, svg); yl.textContent = yLabel;
+    for (const [v, s] of [[1, `+${unit}`], [-1, `-${unit}`]]) { const e = mk('text', { x: m.l - 6, y: Y(v) + 3, 'text-anchor': 'end', fill: 'rgb(207 221 227 / 0.5)', 'font-family': 'JetBrains', 'font-size': 8.5 }, svg); e.textContent = s; }
+    return (wt) => line.setAttribute('d', 'M' + xs.map((x, i) => `${X(x).toFixed(1)} ${Y(amps[i] * Math.cos(wt - phs[i])).toFixed(1)}`).join('L'));
+  }
+  const jmax = Math.max(...jamp);
+  const shaftEdges = edges.filter(([a]) => a < 14).map(([a, b]) => [a / Math.sin((25 * Math.PI) / 180), Math.min(b, 14) / Math.sin((25 * Math.PI) / 180)]);
+  const draws = [
+    chart(document.getElementById('pot'), D, amp, ph, { color: '#e3a857', xMax: DEPTH, yLabel: 'POTENTIAL', boundaries: edges, unit: '1 V' }),
+    chart(document.getElementById('cur'), D, jamp.map((j) => j / jmax), jph, { color: '#6fd3e0', xMax: DEPTH, yLabel: 'CURRENT DENSITY, A/m²', boundaries: edges, unit: `${(jmax * 1.3).toFixed(1)}` }),
+    chart(document.getElementById('needle'), S, iamp, iph, { color: '#fbf1cf', w: 1100, h: 200, xMax: SHAFT, yLabel: 'CURRENT', boundaries: shaftEdges, unit: '4 mA' }),
+  ];
+
+  // The strip: the column lying down, coloured by instantaneous |J|, labelled per layer.
+  const cv = document.getElementById('strip'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, top = 46, bh = 70;
+  function strip(wt) {
+    ctx.clearRect(0, 0, W, H);
+    for (let x = 0; x < W; x++) {
+      const i = Math.round((x / (W - 1)) * (N - 1));
+      const v = Math.abs(jamp[i] * Math.cos(wt - jph[i])) / jmax;
+      const fade = i > N * 0.8 ? 1 - (i - N * 0.8) / (N * 0.2) : 1; // brain continues: fade out
+      ctx.fillStyle = rgb(EMBER(0.08 + Math.pow(v, 0.7) * 0.9), fade); ctx.fillRect(x, top, 1, bh);
+    }
+    ctx.strokeStyle = 'rgb(207 221 227 / 0.5)'; ctx.lineWidth = 1.5;
+    ctx.font = '19px JetBrains'; ctx.fillStyle = 'rgb(207 221 227 / 0.75)'; ctx.textAlign = 'center';
+    edges.forEach(([a, b], k) => {
+      const x0 = (a / DEPTH) * W, x1 = (b / DEPTH) * W;
+      ctx.beginPath(); ctx.moveTo(x0, top - 8); ctx.lineTo(x0, top + bh); ctx.stroke();
+      if (x1 - x0 > 60) ctx.fillText(LAYERS[k][0].toUpperCase(), (x0 + x1) / 2, top - 16);
+      else { ctx.save(); ctx.translate((x0 + x1) / 2, top - 12); ctx.rotate(-Math.PI / 4); ctx.textAlign = 'left'; ctx.fillText(LAYERS[k][0].toUpperCase(), 0, 0); ctx.restore(); }
+    });
+    ctx.fillStyle = 'rgb(207 221 227 / 0.55)'; ctx.font = '17px JetBrains'; ctx.textAlign = 'left';
+    ctx.beginPath(); ctx.moveTo(0, top + bh + 18); ctx.lineTo((5 / DEPTH) * W, top + bh + 18); ctx.stroke();
+    ctx.fillText('5 mm', (5 / DEPTH) * W + 10, top + bh + 24);
+  }
+
+  // Facts.
+  const half = D[amp.findIndex((a) => a < 0.5)];
+  document.getElementById('half').textContent = `${half.toFixed(1)} mm (${LAYERS[layerAt(half)][0].toLowerCase()})`;
+  document.getElementById('lag').textContent = `${((ph[N - 1] * 180) / Math.PI).toFixed(0)}°`;
+  document.getElementById('brain').textContent = `${(amp[D.findIndex((d) => d >= edges[10][0])] * 100).toFixed(0)} % of the potential`;
+  const drops = edges.map(([a, b]) => amp[D.findIndex((d) => d >= a)] - amp[Math.max(0, D.findIndex((d) => d >= b) - 1)]);
+  const k = drops.indexOf(Math.max(...drops));
+  document.getElementById('drop').textContent = `${LAYERS[k][0]}, ${(drops[k] * 100).toFixed(0)} %`;
+  document.getElementById('peakj').textContent = `${(jmax * 1.3).toFixed(1)} A/m² (illustrative)`;
+
+  // One cycle every 2 s. window.setPhase(deg) pauses at a phase, for screenshots.
+  let playing = true, wt = 0, last = performance.now();
+  const hand = document.getElementById('hand'), phaseEl = document.getElementById('phase');
+  function render() {
+    draws.forEach((d) => d(wt)); strip(wt);
+    const deg = ((wt * 180) / Math.PI) % 360;
+    phaseEl.textContent = `${deg.toFixed(0)}°`;
+    hand.setAttribute('transform', `rotate(${deg})`);
+  }
+  function frame(now) { if (playing) wt += ((now - last) / 2000) * 2 * Math.PI; last = now; render(); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+  document.getElementById('play').onclick = (e) => { playing = !playing; e.target.textContent = playing ? 'PAUSE' : 'PLAY'; };
+  window.setPhase = (deg) => { playing = false; wt = (deg * Math.PI) / 180; render(); };
+</script>
+</body>
+</html>

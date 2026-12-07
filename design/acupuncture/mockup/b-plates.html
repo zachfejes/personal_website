@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · Specimen plates</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  :root { --plum: #1d1830; --frame: rgb(214 190 235 / 32%); --lav: #efe3ee; --lav-muted: #a996b8; }
+  body { background-color: #1a1229;
+    background-image: linear-gradient(rgb(255 255 255 / 4%) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 4%) 1px, transparent 1px);
+    background-size: 32px 32px; color: var(--lav); }
+  .wrap { max-width: 1300px; margin: 0 auto; padding: 10px 40px 60px; }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 22px; }
+  .plate { position: relative; border: 1px solid var(--frame); background: rgb(29 24 48 / 70%); overflow: hidden; min-height: 200px; }
+  .plate canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cap { position: absolute; max-width: 260px; }
+  .cap h3 { font: 600 15px var(--display); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 6px; }
+  .cap p { font-size: 12.5px; color: var(--lav-muted); line-height: 1.5; }
+  .tl { left: 22px; top: 20px; } .tr { right: 22px; top: 20px; text-align: right; } .bl { left: 22px; bottom: 20px; } .br { right: 22px; bottom: 20px; text-align: right; }
+  .intro { padding: 30px 32px; }
+  .intro h1 { font: 300 40px var(--display); letter-spacing: .12em; text-transform: uppercase; line-height: 1.15; }
+  .intro p { color: var(--lav-muted); font-size: 14px; margin-top: 18px; max-width: 520px; }
+  .intro hr { border: 0; border-top: 1px solid var(--frame); margin: 26px 0; }
+  .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .key { height: 38px; display: flex; align-items: flex-end; justify-content: flex-end; padding: 6px 10px; font: 600 10px var(--label); letter-spacing: .14em; }
+  .num { font: 300 56px var(--display); color: rgb(239 227 238 / 22%); position: absolute; right: 22px; top: 6px; }
+  .text { padding: 26px 28px; }
+  .text .mono { color: #e88a3c; }
+  .text h2 { font: 500 24px var(--display); margin: 8px 0 12px; }
+  .text p { color: var(--lav-muted); font-size: 14px; }
+  .text p + p { margin-top: 10px; }
+  .hyp li { margin: 8px 0; color: var(--lav); font-size: 14px; }
+  .hyp li b { color: #f4c766; font-weight: 500; margin-right: 6px; }
+  .wide { padding: 24px 28px; }
+  .wide .mono { color: #e88a3c; }
+  .inset { position: absolute; right: 18px; top: 18px; width: 210px; border: 1px solid var(--frame); background: rgb(29 24 48 / 85%); }
+  .inset img { width: 100%; display: block; }
+  .expand { position: absolute; right: 12px; bottom: 12px; font: 10px var(--label); letter-spacing: .14em; color: var(--lav); border: 1px solid var(--frame); padding: 5px 8px; background: rgb(29 24 48 / 80%); }
+  .footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; font: 11px var(--label); letter-spacing: .16em; color: var(--lav-muted); }
+  .section-label { grid-column: span 12; display: flex; align-items: center; gap: 14px; margin-top: 30px; font: 11px var(--label); letter-spacing: .2em; color: var(--lav-muted); text-transform: uppercase; }
+  .section-label::after { content: ''; flex: 1; border-top: 1px solid var(--frame); }
+</style>
+</head>
+<body>
+<div class="mock-tag">B · SPECIMEN PLATES</div>
+<nav class="site-nav">Zach Fejes <div><span>PROJECTS</span><span>ABOUT</span><span>CONTACT</span></div></nav>
+<div class="wrap">
+  <div class="grid">
+    <div class="plate intro" style="grid-column: span 5">
+      <span class="mono" style="color:#e88a3c">Ongoing · Research</span>
+      <h1 style="margin-top:14px">Electromagnetic effects in acupuncture</h1>
+      <p>A simulator for where the current goes when acupuncture needles are electrified: through which layers of the scalp, how far towards the brain, and how that changes with the needles' angle and spacing.</p>
+      <p style="font-size:12px;opacity:.8">NOTE: Working title. Results are added as the simulator produces them.</p>
+      <hr>
+      <div class="keys">
+        <div class="key" style="background:linear-gradient(90deg,#1d1830,#4a1d4a,#8c2a45,#c8503a,#e88a3c,#f4c766)">FIELD |E|</div>
+        <div class="key" style="background:linear-gradient(90deg,#2b2a6b,#5a3d9a,#9b5bb8,#d483b8)">POTENTIAL φ</div>
+      </div>
+    </div>
+    <div class="plate" style="grid-column: span 7; height: 470px"><canvas id="hero" width="1300" height="940"></canvas>
+      <div class="cap bl"><h3>Two needles, 25°</h3><p>Field lines from the anode needle to the cathode, through the scalp. Illustrative.</p></div>
+      <div class="inset"><img src="fig-b.svg" alt=""></div>
+    </div>
+
+    <div class="section-label">01 · 02 &nbsp; The question</div>
+    <div class="plate text" style="grid-column: span 7"><span class="num">01</span><span class="mono">Introduction</span><h2>Where does the current go?</h2>
+      <p>Electro-acupuncture passes a small current between needles. This project builds a simulator to see where that current flows, layer by layer, from the skin to the brain.</p>
+      <p class="ph">Introduction copy to come.</p></div>
+    <div class="plate text" style="grid-column: span 5"><span class="num">02</span><span class="mono">Intended outcomes</span><h2>Predictions</h2>
+      <ul class="hyp" style="padding-left:0;list-style:none"><li><b>H1</b>Most current stays above the galea.</li><li><b>H2</b>Angle matters more than depth.</li><li><b>H3</b>CSF carries more than its share.</li></ul></div>
+
+    <div class="section-label">03 &nbsp; The simulator</div>
+    <div class="plate wide" style="grid-column: span 12"><span class="num">03</span><span class="mono">Simulator design and build</span>
+      <h2 style="font:500 24px var(--display);margin:8px 0 6px">From geometry to field maps</h2><svg id="sankey"></svg></div>
+
+    <div class="section-label">04 &nbsp; Topologies</div>
+    <div class="plate" style="grid-column: span 6; height: 360px"><canvas data-t="monopolar" width="1200" height="720"></canvas><div class="cap bl"><h3>Monopolar</h3><p>One needle, return electrode far away. Field spreads widest.</p></div><span class="expand">EXPAND ⤢</span></div>
+    <div class="plate" style="grid-column: span 6; height: 360px"><canvas data-t="bipolar" width="1200" height="720"></canvas><div class="cap tr"><h3>Bipolar, 25°</h3><p>The baseline pair.</p></div><span class="expand">EXPAND ⤢</span></div>
+    <div class="plate" style="grid-column: span 6; height: 360px"><canvas data-t="shallow" width="1200" height="720"></canvas><div class="cap bl"><h3>Bipolar, 15°</h3><p>Shallow needles keep the field in the scalp.</p></div><span class="expand" style="top:12px;bottom:auto">EXPAND ⤢</span></div>
+    <div class="plate" style="grid-column: span 6; height: 360px"><canvas data-t="steep" width="1200" height="720"></canvas><div class="cap br"><h3>Bipolar, 30°</h3><p>Steeper needles reach the bone.</p></div><span class="expand" style="top:12px;bottom:auto">EXPAND ⤢</span></div>
+
+    <div class="section-label">05 · 06 &nbsp; Tissue and results</div>
+    <div class="plate" style="grid-column: span 5; background:#1d1830"><img src="fig-b.svg" alt="" style="width:100%;display:block"></div>
+    <div class="plate text" style="grid-column: span 7"><span class="num">06</span><span class="mono">Test results</span><h2>Field strength through the layers</h2>
+      <svg id="depth"></svg>
+      <p style="margin-top:8px">Solid: bipolar 25°. Dashed: the other three topologies.</p></div>
+
+    <div class="section-label">07 – 09 &nbsp; What it means</div>
+    <div class="plate text" style="grid-column: span 4"><span class="num">07</span><span class="mono">Assessment</span><h2>How far to trust it</h2><p class="ph">To come.</p></div>
+    <div class="plate text" style="grid-column: span 4"><span class="num">08</span><span class="mono">Findings</span><h2>Summary</h2><p class="ph">To come.</p></div>
+    <div class="plate text" style="grid-column: span 4"><span class="num">09</span><span class="mono">Artifacts and code</span><h2>The simulator</h2><p>electromagnetic_tissue_simulator, C++ · GitHub →</p></div>
+  </div>
+  <div class="footer">ZACH FEJES · 2026 · ILLUSTRATIVE MOCK-UP</div>
+</div>
+<script type="module">
+  import { fieldLines, fieldMap, sankey, lineChart, depthSeries, EMBER, rgb } from './viz.js';
+  const violet = (t) => { const a = [43, 42, 107], b = [212, 131, 184]; return a.map((v, i) => v + (b[i] - v) * t); };
+  const warm = (t) => EMBER(0.35 + t * 0.6);
+  fieldLines(document.getElementById('hero'), { topology: 'bipolar', surface: 0.3, lines: 120, bg: '#1d1830', grid: false, palette: (t) => (t < 0.5 ? violet(t * 2) : warm((t - 0.5) * 2)) });
+  const plumMap = (t) => EMBER(0.06 + Math.pow(t, 1.8) * 0.88);
+  document.querySelectorAll('[data-t]').forEach((cv) => fieldMap(cv, { topology: cv.dataset.t, lines: 40, map: plumMap, lineColor: (t) => (t < 0.5 ? violet(0.4 + t) : [251, 241, 207]), lineAlpha: 0.45, boundaryColor: 'rgb(239 227 238 / 0.2)' }));
+  sankey(document.getElementById('sankey'), { width: 1240, height: 360, style: 'glow', ink: '#efe3ee', faint: 'rgb(239 227 238 / 0.45)', color: (t) => (t < 0.5 ? violet(0.3 + t) : warm(t)) });
+  lineChart(document.getElementById('depth'), [{ data: depthSeries('bipolar'), color: '#f4c766' }], { width: 700, height: 300, ink: '#efe3ee', ghost: ['monopolar', 'shallow', 'steep'].map((t) => ({ data: depthSeries(t), color: '#d483b8' })) });
+</script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · Lab console</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { background: radial-gradient(ellipse at 70% -10%, rgb(227 168 87 / 7%), transparent 55%), #141917; }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 0 40px 60px; }
+  .panel { border: 1px solid rgb(236 229 214 / 12%); background: #1a201d; border-radius: 3px; }
+  .panel h4 { font-family: var(--label); font-weight: 400; font-size: 10.5px; letter-spacing: .16em; color: var(--amber); margin: 0 0 10px; text-transform: uppercase; }
+  .panel h4 span { color: var(--muted); }
+  .hero-title { padding: 26px 0 18px; display: flex; align-items: baseline; justify-content: space-between; }
+  .hero-title h1 { font-size: 40px; letter-spacing: -0.01em; }
+  .hero-title h1 em { font-family: var(--accent); font-weight: 400; color: var(--amber); }
+  .hero-title .mono { color: var(--muted); }
+  .console { display: grid; grid-template-columns: 260px 1fr 150px; gap: 14px; }
+  .side { display: grid; gap: 14px; align-content: start; }
+  .side .panel { padding: 14px 16px; }
+  dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 7px 10px; font-size: 12px; }
+  dt { font-family: var(--label); font-size: 10.5px; color: var(--muted); letter-spacing: .06em; }
+  dd { margin: 0; font-family: var(--label); font-size: 11.5px; text-align: right; }
+  .hot { color: #e88a3c; } .cool { color: #4bb3c4; } .gold { color: #f4c766; }
+  .eq { font-family: var(--accent); font-size: 19px; color: var(--on-dark); margin: 2px 0 10px; }
+  .stage { position: relative; }
+  .stage canvas { width: 100%; height: auto; border-radius: 3px; }
+  .tabs { position: absolute; left: 14px; top: 14px; display: flex; gap: 0; border: 1px solid rgb(236 229 214 / 25%); border-radius: 3px; overflow: hidden; background: rgb(12 15 14 / 70%); backdrop-filter: blur(4px); }
+  .tabs b { font: 400 10.5px var(--label); letter-spacing: .1em; padding: 8px 12px; color: var(--muted); border-right: 1px solid rgb(236 229 214 / 15%); }
+  .tabs b.on { background: var(--amber); color: #141917; }
+  .scrub { position: absolute; left: 14px; bottom: 14px; right: 14px; display: flex; gap: 22px; align-items: center; font: 10.5px var(--label); letter-spacing: .1em; color: var(--on-dark); padding: 10px 14px; background: rgb(12 15 14 / 70%); border: 1px solid rgb(236 229 214 / 15%); border-radius: 3px; }
+  .scrub span { white-space: nowrap; }
+  .scrub i { font-style: normal; color: var(--amber); border-bottom: 1px dashed var(--amber); }
+  .legend { padding: 14px; display: grid; gap: 14px; }
+  .bar { width: 14px; height: 150px; border-radius: 2px; }
+  .legend .row { display: grid; grid-template-columns: 14px 1fr; gap: 10px; }
+  .legend .ticks { display: flex; flex-direction: column; justify-content: space-between; font: 9.5px var(--label); color: var(--muted); letter-spacing: .08em; }
+  .multiples { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 14px; }
+  .multiples .panel { padding: 10px; }
+  .multiples canvas { width: 100%; height: auto; border-radius: 2px; }
+  section { margin-top: 70px; }
+  .head { display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid rgb(236 229 214 / 14%); padding-bottom: 12px; margin-bottom: 22px; }
+  .head .mono { color: var(--amber); }
+  .head h2 { font-size: 28px; }
+  .two { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; }
+  .prose p + p { margin-top: 14px; }
+  .prose { font-size: 16px; color: rgb(236 229 214 / 88%); }
+  .hyp { display: grid; gap: 10px; }
+  .hyp .panel { padding: 14px 16px; display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: start; }
+  .hyp .n { font: 22px var(--display); color: var(--amber); }
+  .pill { font: 9.5px var(--label); letter-spacing: .14em; padding: 4px 8px; border: 1px solid currentColor; border-radius: 20px; color: var(--muted); white-space: nowrap; }
+  .pill.ok { color: #4bb3c4; }
+  .sankey { padding: 18px 22px; }
+  .topo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .topo .panel { padding: 10px 10px 12px; }
+  .topo canvas { width: 100%; height: auto; border-radius: 2px; }
+  .topo h3 { font-size: 15px; margin: 10px 2px 4px; }
+  .topo .stats { display: flex; justify-content: space-between; font: 10px var(--label); color: var(--muted); padding: 0 2px; letter-spacing: .05em; }
+  .tissue { display: grid; grid-template-columns: 520px 1fr; gap: 36px; align-items: start; }
+  .tissue img { width: 100%; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { font: 400 10px var(--label); letter-spacing: .12em; color: var(--muted); text-align: left; padding: 8px 6px; border-bottom: 1px solid rgb(236 229 214 / 20%); }
+  td { padding: 7px 6px; border-bottom: 1px dashed rgb(236 229 214 / 10%); font-family: var(--label); font-size: 11.5px; }
+  td:first-child { font-family: var(--body); font-size: 13px; }
+  .results { display: grid; grid-template-columns: 1fr; gap: 0; }
+  .results .chart { padding: 20px 22px 6px; }
+  .results .chart h4 { margin-bottom: 4px; }
+  .kpis { display: grid; grid-template-columns: 1.3fr 1fr; border-top: 1px solid rgb(236 229 214 / 12%); }
+  .kpis > div { padding: 18px 22px; }
+  .kpis > div + div { border-left: 1px solid rgb(236 229 214 / 12%); }
+  .bars div { display: grid; grid-template-columns: 110px 1fr 110px; gap: 10px; align-items: center; font: 10px var(--label); letter-spacing: .08em; margin: 6px 0; color: var(--muted); }
+  .bars span.b { height: 2px; background: rgb(236 229 214 / 25%); position: relative; }
+  .bars span.b i { position: absolute; left: 0; top: -1px; height: 4px; background: var(--amber); }
+  .big { display: flex; gap: 36px; }
+  .big div { border-left: 2px solid var(--amber); padding-left: 12px; display: flex; gap: 8px; align-items: flex-start; }
+  .big b { font: 300 46px var(--display); line-height: 1; }
+  .big span { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .findings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .findings .panel { padding: 18px; }
+  .findings b { font: 300 34px var(--display); color: var(--amber); display: block; margin-bottom: 8px; }
+  .repo { display: flex; align-items: center; justify-content: space-between; padding: 20px 22px; }
+  .status { margin-top: 40px; display: flex; gap: 36px; font: 10px var(--label); letter-spacing: .12em; color: var(--muted); border-top: 1px solid rgb(236 229 214 / 12%); padding-top: 14px; }
+  .status b { color: #7fd18a; font-weight: 400; }
+</style>
+</head>
+<body>
+<div class="mock-tag">A · LAB CONSOLE</div>
+<nav class="site-nav">Zach Fejes <div><span>PROJECTS</span><span>ABOUT</span><span>CONTACT</span></div></nav>
+<div class="wrap">
+  <header class="hero-title">
+    <h1>Electromagnetic effects <em>in acupuncture</em></h1>
+    <span class="mono">Ongoing · Research · Electromagnetics</span>
+  </header>
+
+  <div class="console">
+    <div class="side">
+      <div class="panel"><h4>Configuration</h4>
+        <dl><dt>Topology</dt><dd>Bipolar</dd><dt>Needle angle</dt><dd>25°</dd><dt>Depth</dt><dd>13 mm</dd><dt>Drive</dt><dd>2 Hz · 4 mA</dd><dt>Mesh</dt><dd>512 × 512</dd><dt>Solver</dt><dd>Quasi-static</dd></dl>
+      </div>
+      <div class="panel"><h4>Read-out <span>/ at the tip</span></h4>
+        <dl><dt>Peak |E|</dt><dd class="hot">41.2 V/m</dd><dt>Current density</dt><dd class="gold">3.8 A/m²</dd><dt>Reaches bone</dt><dd class="cool">6.1 %</dd><dt>Temperature rise</dt><dd>0.02 °C</dd></dl>
+      </div>
+      <div class="panel"><h4>Model</h4>
+        <div class="eq">∇ · (σ∇φ) = 0</div>
+        <div class="eq">E = −∇φ, &nbsp; J = σE</div>
+        <p class="ph" style="font-size:12px">Equations from the simulator's documentation.</p>
+      </div>
+    </div>
+    <div class="stage">
+      <canvas id="hero" width="1300" height="760"></canvas>
+      <div class="tabs"><b class="on">BIPOLAR</b><b>MONOPOLAR</b><b>SHALLOW 15°</b><b>STEEP 30°</b></div>
+      <div class="scrub"><span>DRIVE <i>4 mA</i></span><span>FREQUENCY <i>2 Hz</i></span><span>SHOW <i>|E|</i> · J · φ · T</span><span style="color:var(--muted);margin-left:auto">Drag a value to change it. Presets sit on the figure, not in a sidebar.</span></div>
+    </div>
+    <div class="panel legend">
+      <h4>Legend</h4>
+      <div class="row"><div class="bar" style="background:linear-gradient(0deg,#0c0f0e,#1d1830,#4a1d4a,#8c2a45,#c8503a,#e88a3c,#f4c766,#fbf1cf)"></div><div class="ticks"><span>HIGH</span><span>|E|</span><span>LOW</span></div></div>
+      <div class="row"><div class="bar" style="background:linear-gradient(0deg,#bdf0f2,#4bb3c4,#1b5560,#0e1312,#6b4214,#d99a45,#fae3b0)"></div><div class="ticks"><span>+</span><span>φ</span><span>−</span></div></div>
+    </div>
+  </div>
+  <div class="multiples">
+    <div class="panel"><h4>|E| field</h4><canvas data-m="0" width="460" height="280"></canvas></div>
+    <div class="panel"><h4>Current density</h4><canvas data-m="1" width="460" height="280"></canvas></div>
+    <div class="panel"><h4>Potential φ</h4><canvas data-m="2" width="460" height="280"></canvas></div>
+    <div class="panel"><h4>Temperature</h4><canvas data-m="3" width="460" height="280"></canvas></div>
+    <div class="panel"><h4>Mesh</h4><canvas data-m="4" width="460" height="280"></canvas></div>
+  </div>
+
+  <section>
+    <div class="head"><span class="mono">01 · 02</span><h2>Introduction and intended outcomes</h2></div>
+    <div class="two">
+      <div class="prose">
+        <p>Electro-acupuncture drives a small current between needles. Where does that current actually go: does it stay in the skin, follow the fascia, or reach the bone and below?</p>
+        <p class="ph">Introduction copy to come. Two or three paragraphs on the question, why it matters and what the simulator is for.</p>
+      </div>
+      <div class="hyp">
+        <div class="panel"><span class="n">H1</span><p>Most of the current stays above the galea at typical drive levels.</p><span class="pill">TO TEST</span></div>
+        <div class="panel"><span class="n">H2</span><p>Needle angle matters more than depth for the field reaching the bone.</p><span class="pill">TO TEST</span></div>
+        <div class="panel"><span class="n">H3</span><p>CSF carries a larger share than its thickness suggests.</p><span class="pill ok">SUPPORTED</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><span class="mono">03</span><h2>How the simulator works</h2></div>
+    <div class="panel sankey"><h4>Simulator pipeline <span>/ data flow, inputs to outputs</span></h4><svg id="sankey"></svg></div>
+  </section>
+
+  <section>
+    <div class="head"><span class="mono">04</span><h2>Topologies tested</h2></div>
+    <div class="topo">
+      <div class="panel"><canvas data-t="monopolar" width="560" height="380"></canvas><h3>Monopolar</h3><div class="stats"><span>PEAK 38 V/m</span><span>BONE 9 %</span></div></div>
+      <div class="panel"><canvas data-t="bipolar" width="560" height="380"></canvas><h3>Bipolar, 25°</h3><div class="stats"><span>PEAK 41 V/m</span><span>BONE 6 %</span></div></div>
+      <div class="panel"><canvas data-t="shallow" width="560" height="380"></canvas><h3>Bipolar, 15°</h3><div class="stats"><span>PEAK 52 V/m</span><span>BONE 2 %</span></div></div>
+      <div class="panel"><canvas data-t="steep" width="560" height="380"></canvas><h3>Bipolar, 30°</h3><div class="stats"><span>PEAK 35 V/m</span><span>BONE 14 %</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><span class="mono">05</span><h2>Tissue layers</h2></div>
+    <div class="tissue">
+      <img src="fig-a.svg" alt="">
+      <table>
+        <tr><th>LAYER</th><th>THICKNESS</th><th>σ (S/m)</th><th>εᵣ</th></tr>
+        <tr><td>Skin</td><td>≈ 3 mm</td><td>—</td><td>—</td></tr><tr><td>Connective tissue</td><td>≈ 4 mm</td><td>—</td><td>—</td></tr>
+        <tr><td>Galea aponeurotica</td><td>≈ 1 mm</td><td>—</td><td>—</td></tr><tr><td>Loose areolar tissue</td><td>≈ 1.5 mm</td><td>—</td><td>—</td></tr>
+        <tr><td>Pericranium</td><td>≈ 0.5 mm</td><td>—</td><td>—</td></tr><tr><td>Cranial bone</td><td>≈ 7 mm</td><td>—</td><td>—</td></tr>
+        <tr><td>Dura mater</td><td>≈ 1 mm</td><td>—</td><td>—</td></tr><tr><td>Arachnoid mater</td><td>≈ 0.2 mm</td><td>—</td><td>—</td></tr>
+        <tr><td>Subarachnoid space</td><td>≈ 2 mm</td><td>—</td><td>—</td></tr><tr><td>Pia mater</td><td>≈ 0.1 mm</td><td>—</td><td>—</td></tr>
+        <tr><td>Brain tissue</td><td>continues</td><td>—</td><td>—</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><span class="mono">06</span><h2>Test results</h2></div>
+    <div class="panel results">
+      <div class="chart"><h4>|E| against depth <span>/ bipolar, 25° · other topologies dashed</span></h4><svg id="depth"></svg></div>
+      <div class="kpis">
+        <div><h4>Share of current <span>/ by group</span></h4>
+          <div class="bars"><div>SCALP<span class="b"><i style="width:71%"></i></span>71 %</div><div>SKULL<span class="b"><i style="width:6%"></i></span>6 %</div><div>MENINGES<span class="b"><i style="width:19%"></i></span>19 %</div><div>BRAIN<span class="b"><i style="width:4%"></i></span>4 %</div></div>
+        </div>
+        <div><h4>Runs <span>/ to date</span></h4><div class="big"><div><b>4</b><span>Topologies</span></div><div><b>36</b><span>Runs</span></div><div><b>3</b><span>Validated</span></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><span class="mono">07 · 08</span><h2>Assessment and findings</h2></div>
+    <div class="findings">
+      <div class="panel"><b>01</b><p class="ph">Finding to come, with the number that supports it.</p></div>
+      <div class="panel"><b>02</b><p class="ph">Finding to come.</p></div>
+      <div class="panel"><b>03</b><p class="ph">Finding to come.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><span class="mono">09</span><h2>Artifacts and code</h2></div>
+    <div class="panel repo"><div><h4>Repository</h4><p>electromagnetic_tissue_simulator · C++</p></div><span class="pill" style="color:var(--amber)">VIEW ON GITHUB →</span></div>
+  </section>
+  <div class="status"><span>SOLVER: <b>QUASI-STATIC FEM</b></span><span>MESH: 512 × 512</span><span>LAYERS: 11</span><span>DATA: SIMULATOR EXPORT, v0.3</span><span>ILLUSTRATIVE MOCK-UP</span></div>
+</div>
+<script type="module">
+  import { fieldMap, EMBER, TIDE, sankey, lineChart, depthSeries, rgb } from './viz.js';
+  fieldMap(document.getElementById('hero'), { topology: 'bipolar', lines: 50 });
+  const m = document.querySelectorAll('[data-m]');
+  fieldMap(m[0], { lines: 20 });
+  fieldMap(m[1], { lines: 0, map: (t) => EMBER(Math.pow(t, 1.6)) });
+  fieldMap(m[2], { lines: 0, map: (t) => TIDE(t) });
+  fieldMap(m[3], { lines: 0, map: (t) => EMBER(0.15 + Math.pow(t, 3) * 0.85) });
+  const c = m[4].getContext('2d'); c.fillStyle = '#0c0f0e'; c.fillRect(0, 0, 460, 280); c.strokeStyle = 'rgb(236 229 214 / 0.25)';
+  for (let x = 0; x < 460; x += 460 / 48) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 280); c.stroke(); }
+  for (let y = 0; y < 280; y += Math.max(2, 1 + y / 14)) { c.beginPath(); c.moveTo(0, y); c.lineTo(460, y); c.stroke(); }
+  document.querySelectorAll('[data-t]').forEach((cv) => fieldMap(cv, { topology: cv.dataset.t, lines: 30 }));
+  sankey(document.getElementById('sankey'), { width: 1280, height: 360, style: 'ribbon' });
+  lineChart(document.getElementById('depth'), [{ data: depthSeries('bipolar'), color: '#e3a857' }], {
+    width: 1300, height: 300, pins: [[0.05, 'SKIN'], [0.21, 'PERICRANIUM'], [0.45, 'BONE'], [0.57, 'CSF'], [0.8, 'BRAIN']],
+    ghost: ['monopolar', 'shallow', 'steep'].map((t) => ({ data: depthSeries(t), color: '#ece5d6' })) });
+</script>
+</body>
+</html>
