@@ -118,7 +118,7 @@
   </section>
   <section><span class="mark"></span><span class="eyebrow">03 · Simulator design and build</span><h2>How the simulator turns geometry into fields</h2>
     <svg id="sankey"></svg>
-    <p class="note">THE FIRST STAGES: A MESH (SUPPLIED OR GENERATED) AND A SCENARIO FILE, BOTH VALIDATED. LATER STAGES CONDENSE TO A SINGLE OUTPUT.</p>
+    <p class="note">THE FIRST STAGES: A MESH FILE, GENERATED OR SUPPLIED DIRECTLY, AND A SCENARIO FILE, BOTH VALIDATED. LATER STAGES CONDENSE TO A SINGLE OUTPUT.</p>
     <div class="row3">
       <div class="panel"><h4>Model</h4><div class="eq">∇ · (σ∇φ) = 0</div><div class="eq">E = −∇φ, &nbsp; J = σE</div><p class="ph" style="font-size:12px">Equations from the simulator's documentation.</p></div>
       <div class="panel"><h4>Baseline run <span>/ configuration</span></h4><dl><dt>Topology</dt><dd>Bipolar</dd><dt>Needle angle</dt><dd>25°</dd><dt>Depth</dt><dd>13 mm</dd><dt>Drive</dt><dd>2 Hz · 4 mA</dd><dt>Mesh</dt><dd>512 × 512</dd><dt>Solver</dt><dd>Quasi-static</dd></dl></div>
@@ -207,11 +207,12 @@
   // The simulator's first stages, as known so far. Widths are illustrative.
   const STAGES = {
     columns: [
-      [['mesh', 'Mesh file', 2], ['gen', 'Mesh generator', 2], ['scenario', 'Simulation scenario file', 2]],
-      [['genmesh', 'Mesh file', 2]],
-      [['valid', 'Validation', 6]],
+      [['gen', 'Mesh generator', 2, 126], ['scenario', 'Simulation scenario file', 2, 236]],
+      [['meshfile', 'Mesh file', 4, 110]],
+      [['valid', 'Validation', 6, 150]],
     ],
-    links: [['gen', 'genmesh', 2], ['mesh', 'valid', 2], ['genmesh', 'valid', 2], ['scenario', 'valid', 2]],
+    // A null source fades in from the left: the mesh file can also be supplied by hand.
+    links: [[null, 'meshfile', 2, 'OR SUPPLIED DIRECTLY'], ['gen', 'meshfile', 2], ['meshfile', 'valid', 4], ['scenario', 'valid', 2]],
   };
   sankey(document.getElementById('sankey'), { pipeline: STAGES, stub: 'LATER STAGES TO COME →', maxUnit: 16, width: 1060, height: 300, style: 'glow', ink: '#dfe8ec', faint: 'rgb(207 221 227 / 0.45)', color: (t) => (t < 0.5 ? plum(0.3 + t) : warm(t)) });
   // A's small multiples and mesh.

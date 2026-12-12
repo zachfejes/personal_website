@@ -180,10 +180,22 @@ export function sankey(svg, { width = 1000, height = 380, style = 'ribbon', ink 
     const sum = col.reduce((s, n) => s + n[2], 0) * k + pad * (col.length - 1);
     let y = 20 + (height - 40 - sum) / 2;
     const x = 30 + (ci * (width - 60 - right - nodeW)) / (nC - 1);
-    for (const [id, label, v] of col) { nodes[id] = { id, label, x, y, h: v * k, out: 0, in: 0, ci }; y += v * k + pad; }
+    // An optional fourth value pins a node's centre (px), for hand-laid diagrams.
+    for (const [id, label, v, cy] of col) { const ny = cy === undefined ? y : cy - (v * k) / 2; nodes[id] = { id, label, x, y: ny, h: v * k, out: 0, in: 0, ci }; y = ny + v * k + pad; }
   });
   const defs = el('defs', {}, svg);
-  pipeline.links.forEach(([s, t, v], i) => {
+  pipeline.links.forEach(([s, t, v, note], i) => {
+    if (s === null) {
+      // A source off the page (e.g. supplied by hand): the ribbon fades in from the left edge.
+      const b = nodes[t], w = v * k, y = b.y + b.in + w / 2; b.in += w;
+      const c = color(b.ci / (nC - 1));
+      const g = el('linearGradient', { id: `lg${i}`, gradientUnits: 'userSpaceOnUse', x1: 0, x2: b.x, y1: 0, y2: 0 }, defs);
+      el('stop', { offset: 0, 'stop-color': rgb(c), 'stop-opacity': 0 }, g); el('stop', { offset: 1, 'stop-color': rgb(c), 'stop-opacity': 1 }, g);
+      el('path', { d: `M0 ${y}L${b.x} ${y}`, fill: 'none', stroke: `url(#lg${i})`, 'stroke-width': w, opacity: style === 'glow' ? 0.35 : 0.5 }, svg);
+      if (style === 'glow') el('path', { d: `M0 ${y}L${b.x} ${y}`, fill: 'none', stroke: `url(#lg${i})`, 'stroke-width': 1.2, opacity: 0.9 }, svg);
+      if (note) txt(svg, b.x - 10, y + 3, note, { fill: faint, 'font-family': 'JetBrains', 'font-size': 9, 'letter-spacing': 1, 'text-anchor': 'end' });
+      return;
+    }
     const a = nodes[s], b = nodes[t], w = v * k;
     const y0 = a.y + a.out + w / 2, y1 = b.y + b.in + w / 2; a.out += w; b.in += w;
     const x0 = a.x + nodeW, x1 = b.x, mx = (x0 + x1) / 2;
