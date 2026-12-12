@@ -168,21 +168,22 @@ export const PIPELINE = {
     ['E', 'maps', 3], ['E', 'probes', 1], ['J', 'probes', 2], ['J', 'export', 1], ['T', 'maps', 1], ['T', 'export', 1],
   ],
 };
-export function sankey(svg, { width = 1000, height = 380, style = 'ribbon', ink = '#ece5d6', faint = 'rgb(236 229 214 / 0.4)', color = (t) => EMBER(0.35 + t * 0.6), nodeW = 10, pad = 26, labels = 'right', highlight = null, accent = [227, 168, 87] } = {}) {
+export function sankey(svg, { width = 1000, height = 380, style = 'ribbon', ink = '#ece5d6', faint = 'rgb(236 229 214 / 0.4)', color = (t) => EMBER(0.35 + t * 0.6), nodeW = 10, pad = 26, labels = 'right', highlight = null, accent = [227, 168, 87], pipeline = PIPELINE, stub = null, maxUnit = Infinity } = {}) {
+  // `stub`: text for stages still to come; the last column then trails off to the right instead of ending in outputs.
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-  const cols = PIPELINE.columns, nC = cols.length;
+  const cols = pipeline.columns, nC = cols.length, right = stub ? 190 : 0;
   const total = Math.max(...cols.map((c) => c.reduce((s, n) => s + n[2], 0)));
   const usable = height - 40 - pad * 3;
-  const k = usable / total;
+  const k = Math.min(usable / total, maxUnit);
   const nodes = {};
   cols.forEach((col, ci) => {
     const sum = col.reduce((s, n) => s + n[2], 0) * k + pad * (col.length - 1);
     let y = 20 + (height - 40 - sum) / 2;
-    const x = 30 + (ci * (width - 60 - nodeW)) / (nC - 1);
+    const x = 30 + (ci * (width - 60 - right - nodeW)) / (nC - 1);
     for (const [id, label, v] of col) { nodes[id] = { id, label, x, y, h: v * k, out: 0, in: 0, ci }; y += v * k + pad; }
   });
   const defs = el('defs', {}, svg);
-  PIPELINE.links.forEach(([s, t, v], i) => {
+  pipeline.links.forEach(([s, t, v], i) => {
     const a = nodes[s], b = nodes[t], w = v * k;
     const y0 = a.y + a.out + w / 2, y1 = b.y + b.in + w / 2; a.out += w; b.in += w;
     const x0 = a.x + nodeW, x1 = b.x, mx = (x0 + x1) / 2;
@@ -206,12 +207,24 @@ export function sankey(svg, { width = 1000, height = 380, style = 'ribbon', ink 
   for (const n of Object.values(nodes)) {
     const c = color(n.ci / (nC - 1));
     el('rect', { x: n.x, y: n.y, width: nodeW, height: Math.max(2, n.h), fill: style === 'line' ? 'none' : rgb(c), stroke: rgb(c), rx: 1 }, svg);
-    const last = n.ci === nC - 1, first = n.ci === 0;
+    const last = n.ci === nC - 1 && !stub, first = n.ci === 0;
     const lx = last ? n.x - 8 : n.x + nodeW + 8;
     const t = txt(svg, lx, n.y + n.h / 2 - 3, n.label, { fill: ink, 'font-family': 'Manrope', 'font-size': 13, 'text-anchor': last ? 'end' : 'start' });
     if (!first && !last) { t.setAttribute('x', n.x + nodeW / 2); t.setAttribute('text-anchor', 'middle'); t.setAttribute('y', n.y - 8); }
     if (!first && !last) continue;
-    txt(svg, lx, n.y + n.h / 2 + 13, `${PIPELINE.columns[n.ci].find((c) => c[0] === n.id)[2]} parts`, { fill: faint, 'font-family': 'JetBrains', 'font-size': 9, 'letter-spacing': 1, 'text-anchor': last ? 'end' : 'start' }).textContent = first ? 'INPUT' : 'OUTPUT';
+    txt(svg, lx, n.y + n.h / 2 + 13, `${cols[n.ci].find((c) => c[0] === n.id)[2]} parts`, { fill: faint, 'font-family': 'JetBrains', 'font-size': 9, 'letter-spacing': 1, 'text-anchor': last ? 'end' : 'start' }).textContent = first ? 'INPUT' : 'OUTPUT';
+  }
+  if (stub) {
+    // Trail each last-column node off to the right, fading out, with a note.
+    const g = el('linearGradient', { id: 'stubfade', x1: 0, x2: 1, y1: 0, y2: 0 }, defs);
+    el('stop', { offset: 0, 'stop-color': rgb(color(1)), 'stop-opacity': 0.5 }, g); el('stop', { offset: 1, 'stop-color': rgb(color(1)), 'stop-opacity': 0 }, g);
+    let mid = 0;
+    for (const n of Object.values(nodes).filter((n) => n.ci === nC - 1)) {
+      el('rect', { x: n.x + nodeW, y: n.y, width: right + 20, height: n.h, fill: 'url(#stubfade)' }, svg);
+      el('line', { x1: n.x + nodeW, x2: width - 10, y1: n.y + n.h / 2, y2: n.y + n.h / 2, stroke: rgb(color(1)), 'stroke-dasharray': '3 5', opacity: 0.6 }, svg);
+      mid = n.y + n.h / 2;
+    }
+    txt(svg, width - 10, mid - 12, stub, { fill: faint, 'font-family': 'JetBrains', 'font-size': 9, 'letter-spacing': 1, 'text-anchor': 'end' });
   }
 }
 
