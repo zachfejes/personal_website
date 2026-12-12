@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C+ · Field story, refined</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  :root { --night: #0b1016; --cyan: #6fd3e0; --line: rgb(207 221 227 / 14%); --soft: #9fb3bd; }
+  body { background: var(--night); color: #dfe8ec; }
+  .hero { position: relative; height: 820px; overflow: hidden; }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(11 16 22 / 70%) 0%, transparent 18%, transparent 55%, var(--night) 100%); }
+  .hero .site-nav { position: relative; z-index: 2; }
+  .hero-text { position: absolute; z-index: 2; left: 80px; right: 80px; bottom: 50px; display: grid; grid-template-columns: 1.15fr 1fr 1fr 1fr; gap: 34px; align-items: end; }
+  .hero-text .meta { font: 11px var(--label); letter-spacing: .3em; color: var(--soft); border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 14px; }
+  .hero-text h1 { font: 300 50px/1.02 var(--display); letter-spacing: .01em; color: var(--cyan); text-transform: uppercase; }
+  .hero-text h3 { font: italic 400 19px var(--accent); margin-bottom: 8px; color: #fff; }
+  .hero-text p { font-size: 12.5px; color: var(--soft); line-height: 1.55; }
+  .sheet { position: relative; max-width: 1240px; margin: 0 auto; padding: 0 60px 80px 120px; }
+  .sheet::before { content: ''; position: absolute; left: 70px; top: 20px; bottom: 80px; border-left: 1px solid var(--line); }
+  section { position: relative; padding-top: 90px; }
+  .mark { position: absolute; left: -58px; top: 96px; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--cyan); background: var(--night); }
+  .mark::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: #e3a857; }
+  .eyebrow { font: 11px var(--label); letter-spacing: .22em; color: var(--cyan); text-transform: uppercase; }
+  h2 { font: 400 34px var(--display); margin: 10px 0 22px; }
+  .lede { font-size: 19px; line-height: 1.6; max-width: 760px; color: #dfe8ec; }
+  .val { color: #e3a857; border-bottom: 1px dashed #e3a857; cursor: ew-resize; font-family: var(--label); font-size: .85em; padding: 0 2px; }
+  .note { font: 11px var(--label); letter-spacing: .08em; color: var(--soft); margin-top: 12px; }
+  .scrolly { display: grid; grid-template-columns: 380px 1fr; gap: 50px; }
+  .steps { display: grid; gap: 26px; padding: 30px 0 200px; }
+  .step { border-left: 2px solid var(--line); padding: 6px 0 6px 18px; color: var(--soft); }
+  .step.on { border-color: #e3a857; color: #dfe8ec; }
+  .step b { display: block; font: 11px var(--label); letter-spacing: .18em; color: var(--cyan); margin-bottom: 6px; }
+  .sticky { position: sticky; top: 30px; align-self: start; }
+  .sticky canvas { width: 100%; border: 1px solid var(--line); }
+  .sticky .tag { display: flex; justify-content: space-between; font: 10.5px var(--label); letter-spacing: .14em; color: var(--soft); margin-top: 10px; }
+  .dots i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--soft); margin-left: 6px; }
+  .dots i.on { background: #e3a857; border-color: #e3a857; }
+  .row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .row4 canvas { width: 100%; border: 1px solid var(--line); }
+  .row4 p { font: 10.5px var(--label); letter-spacing: .12em; color: var(--soft); margin-top: 8px; }
+  .fig { display: grid; grid-template-columns: 1fr 300px; gap: 40px; align-items: center; }
+  .fig img { width: 100%; }
+  .side p { color: var(--soft); font-size: 14px; }
+  .side p + p { margin-top: 12px; }
+  .pull { font: italic 400 30px/1.3 var(--accent); color: #fff; border-left: 2px solid #e3a857; padding-left: 22px; margin: 14px 0; max-width: 820px; }
+  .find { display: grid; grid-template-columns: 70px 1fr; gap: 18px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .find b { font: 300 40px var(--display); color: var(--cyan); }
+  .repo { display: inline-flex; gap: 14px; align-items: center; padding: 14px 18px; border: 1px solid var(--line); font: 12px var(--label); letter-spacing: .1em; }
+
+  /* From A: panels, read-outs and small multiples. */
+  :root { --panel: #10161d; }
+  .panel { border: 1px solid var(--line); background: var(--panel); border-radius: 3px; padding: 14px 16px; }
+  .panel h4 { font: 400 10.5px var(--label); letter-spacing: .16em; color: #e3a857; margin: 0 0 10px; text-transform: uppercase; }
+  .panel h4 span { color: var(--soft); }
+  .panel dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 7px 10px; }
+  .panel dt { font: 10.5px var(--label); color: var(--soft); letter-spacing: .06em; }
+  .panel dd { margin: 0; font: 11.5px var(--label); text-align: right; }
+  .hot { color: #e88a3c; } .cool { color: #6fd3e0; } .gold { color: #f4c766; }
+  .eq { font: 400 19px var(--accent); color: #fff; margin: 2px 0 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 18px; }
+  .row4 .stats { display: flex; justify-content: space-between; font: 10px var(--label); color: var(--soft); letter-spacing: .05em; margin-top: 4px; }
+  .row4 .stats b { color: #dfe8ec; font-weight: 400; }
+  .readout { margin-top: 14px; }
+  .multiples { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 10px; }
+  .multiples .panel { padding: 10px; }
+  .multiples canvas { width: 100%; border: 0; display: block; }
+  .sub { font: 400 22px var(--display); margin: 60px 0 6px; }
+  .sub + .lede { font-size: 15.5px; }
+
+  /* The needle page's section 02, adapted: the tissue column instead of the antenna. */
+  
+  
+    .clock { display: flex; align-items: center; gap: 14px; margin: 26px 0 12px; font: 11px var(--label); letter-spacing: .12em; color: var(--soft); }
+  .clock button { font: 11px var(--label); letter-spacing: .12em; padding: 6px 12px; border: 1px solid var(--line); background: var(--panel); color: #dfe8ec; border-radius: 3px; }
+  .dial { width: 22px; height: 22px; }
+  .clock b { color: #e3a857; font-weight: 400; min-width: 70px; }
+  .strip { border: 1px solid var(--line); background: var(--panel); padding: 14px 16px 10px; border-radius: 3px; }
+  .strip canvas { width: 100%; display: block; }
+  .strip .cap { display: flex; justify-content: space-between; margin-top: 8px; font: 10px var(--label); letter-spacing: .1em; color: var(--soft); }
+  .jlegend { width: 200px; height: 6px; border-radius: 2px; background: var(--ember); display: inline-block; vertical-align: middle; margin: 0 8px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  figure { margin: 0; border: 1px solid var(--line); background: var(--panel); border-radius: 3px; padding: 12px 14px 10px; }
+  figure.full { margin-top: 18px; }
+  figcaption { font-size: 12.5px; color: var(--soft); margin-top: 6px; }
+  .key { display: flex; gap: 16px; font: 10px var(--label); letter-spacing: .08em; color: var(--soft); margin-top: 4px; }
+  .key i { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; }
+  .key i.band { height: 8px; opacity: .35; }
+  dl.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 22px 0 0; border-radius: 3px; overflow: hidden; }
+  dl.facts div { background: var(--panel); padding: 12px 14px; display: flex; justify-content: space-between; gap: 10px; }
+  .facts dt { font-size: 12.5px; color: var(--soft); }
+  .facts dd { margin: 0; font: 12px var(--label); }
+  .illus { margin-top: 16px; font: 10px var(--label); letter-spacing: .12em; color: #ff8a6b; }
+</style>
+</head>
+<body>
+<div class="mock-tag">C+ · FIELD STORY, REFINED</div>
+<header class="hero">
+  <canvas id="hero" width="1440" height="820"></canvas>
+  <nav class="site-nav">Zach Fejes <div><span>PROJECTS</span><span>ABOUT</span><span>CONTACT</span></div></nav>
+  <div class="hero-text">
+    <div><div class="meta">SIMULATION · ELECTROMAGNETICS · ONGOING</div><h1>Electromagnetic effects in acupuncture</h1></div>
+    <div><h3>What happens?</h3><p>Two needles, a small current between them. The field fans out through the scalp: but how far, and into which layers?</p></div>
+    <div><h3>Why simulate it?</h3><p>Tissue can't be probed layer by layer in a living head. A validated simulator can map the field everywhere at once.</p></div>
+    <div><h3>Where it stands</h3><p>The simulator is being built and validated. This page fills in as results arrive.</p></div>
+  </div>
+</header>
+
+<main class="sheet">
+  <section><span class="mark"></span><span class="eyebrow">01 · Introduction</span><h2>A small current, a layered target</h2>
+    <p class="lede">With two needles <span class="val">30 mm</span> apart at <span class="val">25°</span>, driven at <span class="val">4 mA</span>, about <span class="val">71 %</span> of the current stays in the scalp. Drag any amber value to change it, and the figures follow.</p>
+    <p class="note">CONTROLS LIVE IN THE TEXT: NUMBERS YOU CAN DRAG, NOT A PANEL OF SLIDERS</p>
+  </section>
+  <section><span class="mark"></span><span class="eyebrow">02 · Intended outcomes</span><h2>What I expect to find</h2>
+    <p class="pull">Most of the current stays above the galea; the needles' angle matters more than their depth.</p>
+    <p class="note">PREDICTIONS, CHECKED OFF IN SECTION 08</p>
+  </section>
+  <section><span class="mark"></span><span class="eyebrow">03 · Simulator design and build</span><h2>How the simulator turns geometry into fields</h2>
+    <svg id="sankey"></svg>
+    <p class="note">COLOURS FROM B: VIOLET INPUTS WARMING TO EMBER OUTPUTS. HOVER A STAGE TO PICK OUT ITS OWN THREAD.</p>
+    <div class="row3">
+      <div class="panel"><h4>Model</h4><div class="eq">∇ · (σ∇φ) = 0</div><div class="eq">E = −∇φ, &nbsp; J = σE</div><p class="ph" style="font-size:12px">Equations from the simulator's documentation.</p></div>
+      <div class="panel"><h4>Baseline run <span>/ configuration</span></h4><dl><dt>Topology</dt><dd>Bipolar</dd><dt>Needle angle</dt><dd>25°</dd><dt>Depth</dt><dd>13 mm</dd><dt>Drive</dt><dd>2 Hz · 4 mA</dd><dt>Mesh</dt><dd>512 × 512</dd><dt>Solver</dt><dd>Quasi-static</dd></dl></div>
+      <div class="panel"><h4>Mesh <span>/ finer at the boundaries</span></h4><canvas id="mesh" width="460" height="230" style="width:100%;display:block"></canvas></div>
+    </div>
+  </section>
+  <section><span class="mark"></span><span class="eyebrow">04 · Tissue layers</span><h2>Eleven layers between the skin and the brain</h2>
+    <div class="fig"><img src="fig-c.svg" alt=""><div class="side"><p>The scalp's five layers, the skull, the four meninges and the brain. Each has its own conductivity, and the field changes at every boundary.</p><p class="ph">Layer notes to come.</p></div></div>
+  </section>
+  <section><span class="mark"></span><span class="eyebrow">05 · Topologies tested</span><h2>Four ways to place the needles</h2>
+    <div class="row4">
+      <div><canvas data-t="monopolar" width="560" height="560"></canvas><p>MONOPOLAR</p><div class="stats"><span>PEAK <b>38 V/m</b></span><span>BONE <b>9 %</b></span></div></div>
+      <div><canvas data-t="bipolar" width="560" height="560"></canvas><p>BIPOLAR · 25°</p><div class="stats"><span>PEAK <b>41 V/m</b></span><span>BONE <b>6 %</b></span></div></div>
+      <div><canvas data-t="shallow" width="560" height="560"></canvas><p>BIPOLAR · 15°</p><div class="stats"><span>PEAK <b>52 V/m</b></span><span>BONE <b>2 %</b></span></div></div>
+      <div><canvas data-t="steep" width="560" height="560"></canvas><p>BIPOLAR · 30°</p><div class="stats"><span>PEAK <b>35 V/m</b></span><span>BONE <b>14 %</b></span></div></div>
+    </div>
+  </section>
+  <section><span class="mark"></span><span class="eyebrow">06 · Test results</span><h2>Following the field down</h2>
+    <div class="scrolly">
+      <div class="steps">
+        <div class="step"><b>STEP 1 · SKIN</b>The field is strongest at the needle tips, just under the skin.</div>
+        <div class="step on"><b>STEP 2 · GALEA</b>The tough fibrous sheet holds most of the current above it.</div>
+        <div class="step"><b>STEP 3 · BONE</b>Only a few percent crosses the skull.</div>
+        <div class="step"><b>STEP 4 · CSF</b>The fluid below the arachnoid spreads what gets through.</div>
+      </div>
+      <div class="sticky"><canvas id="sticky" width="1300" height="760"></canvas>
+        <div class="tag"><span>STICKY FIGURE · CHANGES AS EACH STEP SCROLLS PAST</span><span class="dots"><i></i><i class="on"></i><i></i><i></i></span></div>
+        <div class="panel readout"><h4>Read-out <span>/ step 2, at the galea</span></h4><dl style="grid-template-columns:1fr auto 1fr auto;gap:7px 18px"><dt>Peak |E|</dt><dd class="hot">41.2 V/m</dd><dt>Current density</dt><dd class="gold">3.8 A/m²</dd><dt>Held above</dt><dd class="cool">71 %</dd><dt>Temperature rise</dt><dd>0.02 °C</dd></dl></div></div>
+    </div>
+    <div class="multiples">
+      <div class="panel"><h4>|E| field</h4><canvas data-m="0" width="460" height="280"></canvas></div>
+      <div class="panel"><h4>Current density</h4><canvas data-m="1" width="460" height="280"></canvas></div>
+      <div class="panel"><h4>Potential φ</h4><canvas data-m="2" width="460" height="280"></canvas></div>
+      <div class="panel"><h4>Temperature</h4><canvas data-m="3" width="460" height="280"></canvas></div>
+      <div class="panel"><h4>Power density</h4><canvas data-m="4" width="460" height="280"></canvas></div>
+    </div>
+    <p class="note">THE SAME RUN, FIVE QUANTITIES · SMALL MULTIPLES FROM A</p>
+
+    <h3 class="sub">The wave through the layers</h3>
+  <p class="lede">
+    The needles set up an oscillating potential in the scalp. Each layer conducts and stores charge differently, so as the
+    wave passes down through the tissue it shrinks at a different rate in each, and falls behind in phase: the bone
+    takes the most, the cerebrospinal fluid the least. The charts run from the skin (left) to the brain (right), shaded
+    by layer. Shaded bands are the envelopes; the solid lines are the instantaneous values at ωt.
+  </p>
+  <div class="clock"><button id="play">PAUSE</button><svg class="dial" viewBox="-11 -11 22 22"><circle r="10" fill="none" stroke="rgb(207 221 227 / 0.4)"/><line id="hand" x1="0" y1="0" x2="0" y2="-9" stroke="#e3a857" stroke-width="1.5"/></svg>ωt = <b id="phase">0°</b> ONE CYCLE EVERY 2 S, WHATEVER THE DRIVE FREQUENCY</div>
+  <div class="strip"><canvas id="strip" width="2160" height="150"></canvas>
+    <div class="cap"><span>THE TISSUE COLUMN LYING DOWN: SKIN AT LEFT, BRAIN AT RIGHT, COLOURED BY CURRENT DENSITY AT ωt</span><span>LOW<span class="jlegend"></span>HIGH</span></div></div>
+  <div class="grid-2">
+    <figure><svg id="pot"></svg><div class="key"><span><i style="background:#e3a857"></i>φ(d, t)</span><span><i class="band" style="background:#e3a857"></i>|φ(d)|</span></div><figcaption>Potential through the layers</figcaption></figure>
+    <figure><svg id="cur"></svg><div class="key"><span><i style="background:#6fd3e0"></i>J(d, t)</span><span><i class="band" style="background:#6fd3e0"></i>|J(d)|</span></div><figcaption>Current density through the layers</figcaption></figure>
+  </div>
+  <figure class="full"><svg id="needle"></svg><div class="key"><span><i style="background:#fbf1cf"></i>I(s, t)</span><span><i class="band" style="background:#fbf1cf"></i>|I(s)|</span><span>DASHED: WHERE THE SHAFT CROSSES EACH BOUNDARY</span></div><figcaption>Current along the needle's shaft, from the skin to the tip, as it leaks into each layer it passes</figcaption></figure>
+  <dl class="facts">
+    <div><dt>Drive (peak)</dt><dd>4 mA · 2 kHz</dd></div>
+    <div><dt>Half the potential gone by</dt><dd id="half">—</dd></div>
+    <div><dt>Phase lag, skin to brain</dt><dd id="lag">—</dd></div>
+    <div><dt>Reaching the brain</dt><dd id="brain">—</dd></div>
+    <div><dt>Largest drop, one layer</dt><dd id="drop">—</dd></div>
+    <div><dt>Peak current density</dt><dd id="peakj">—</dd></div>
+  </dl>
+  <p class="illus">ILLUSTRATIVE: MADE-UP LAYER CONSTANTS, TO SHOW THE FORMAT. THE REAL CURVES COME FROM THE SIMULATOR.</p>
+
+    <svg id="radial" style="margin-top:20px"></svg>
+    <p class="note" style="text-align:center">SHARE OF ABSORBED POWER BY LAYER, ACROSS FREQUENCY · TIDE-CHART LAYOUT</p>
+  </section>
+  <section><span class="mark"></span><span class="eyebrow">07 · 08 · Assessment and findings</span><h2>What it means</h2>
+    <div class="find"><b>01</b><p class="ph">Finding to come, with its number.</p></div>
+    <div class="find"><b>02</b><p class="ph">Finding to come.</p></div>
+    <div class="find"><b>03</b><p class="ph">Finding to come.</p></div>
+  </section>
+  <section><span class="mark"></span><span class="eyebrow">09 · Artifacts and code</span><h2>The simulator</h2>
+    <span class="repo">ELECTROMAGNETIC_TISSUE_SIMULATOR · C++ <span style="color:#e3a857">GITHUB →</span></span>
+  </section>
+</main>
+<script type="module">
+  import { fieldLines, fieldMap, sankey, radialSweep, EMBER, TIDE, rgb } from './viz.js';
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const gold = [255, 204, 90], violet = [168, 86, 220], blue = [70, 140, 255];
+  const spectrum = (t) => (t < 0.5 ? mix(gold, violet, t * 2) : mix(violet, blue, (t - 0.5) * 2));
+  const dark = (t) => EMBER(Math.pow(t, 1.7) * 0.92);
+  fieldLines(document.getElementById('hero'), { topology: 'bipolar', surface: 0.45, lines: 140, bg: '#0b1016', palette: spectrum });
+  // B's Sankey colours: violet inputs warming to ember outputs, glow style.
+  const plum = (t) => { const a = [43, 42, 107], b = [212, 131, 184]; return a.map((v, i) => v + (b[i] - v) * t); };
+  const warm = (t) => EMBER(0.35 + t * 0.6);
+  sankey(document.getElementById('sankey'), { width: 1060, height: 340, style: 'glow', ink: '#dfe8ec', faint: 'rgb(207 221 227 / 0.45)', color: (t) => (t < 0.5 ? plum(0.3 + t) : warm(t)) });
+  // A's small multiples and mesh.
+  const m = document.querySelectorAll('[data-m]');
+  fieldMap(m[0], { lines: 20, map: dark, lineColor: spectrum, lineAlpha: 0.5 });
+  fieldMap(m[1], { lines: 0, map: (t) => EMBER(Math.pow(t, 1.6)) });
+  fieldMap(m[2], { lines: 0, map: (t) => TIDE(t) });
+  fieldMap(m[3], { lines: 0, map: (t) => EMBER(0.15 + Math.pow(t, 3) * 0.85) });
+  fieldMap(m[4], { lines: 0, map: (t) => EMBER(Math.pow(t, 2.4) * 0.95) });
+  { const cv = document.getElementById('mesh'), c = cv.getContext('2d'), W = cv.width, H = cv.height; c.fillStyle = '#0b1016'; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgb(207 221 227 / 0.22)';
+    for (let x = 0; x < W; x += W / 48) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+    for (let y = 0; y < H; y += Math.max(2, 1 + y / 12)) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } }
+  document.querySelectorAll('[data-t]').forEach((cv) => fieldMap(cv, { topology: cv.dataset.t, lines: 40, map: dark, lineColor: spectrum, lineAlpha: 0.55, boundaryColor: 'rgb(207 221 227 / 0.14)' }));
+  fieldMap(document.getElementById('sticky'), { lines: 50, map: dark, lineColor: spectrum, lineAlpha: 0.6, highlight: 2 });
+  radialSweep(document.getElementById('radial'), { width: 1060, height: 520, ink: '#dfe8ec', color: (t) => spectrum(t) });
+
+  // The wave module (results.html), unchanged.
+{
+
+  // Layers: name, thickness in mm (Figure 1's placeholders), attenuation α and phase β per mm.
+  const LAYERS = [
+    ['Skin', 3, 0.07, 0.05], ['Connective', 4, 0.05, 0.03], ['Galea', 1, 0.14, 0.07], ['Areolar', 1.5, 0.05, 0.03],
+    ['Pericranium', 0.5, 0.12, 0.06], ['Bone', 7, 0.22, 0.11], ['Dura', 1, 0.12, 0.06], ['Arachnoid', 0.2, 0.12, 0.06],
+    ['CSF', 2, 0.015, 0.02], ['Pia', 0.1, 0.12, 0.06], ['Brain', 9.2, 0.06, 0.04],
+  ];
+  const SIGMA = [0.4, 0.6, 0.3, 0.5, 0.4, 0.1, 0.5, 0.5, 1.8, 0.5, 0.4];
+  const DEPTH = LAYERS.reduce((s, l) => s + l[1], 0);
+  const edges = []; { let d = 0; for (const l of LAYERS) { edges.push([d, d + l[1]]); d += l[1]; } }
+  const layerAt = (d) => Math.max(0, edges.findIndex(([a, b]) => d >= a && d <= b));
+  // Phasor potential: V(d) = exp(-∫(α + jβ)), sampled.
+  const N = 400, D = Array.from({ length: N }, (_, i) => (i / (N - 1)) * DEPTH);
+  const amp = [], ph = [];
+  { let a = 0, p = 0; for (let i = 0; i < N; i++) { if (i) { const k = layerAt(D[i]), h = D[i] - D[i - 1]; a += LAYERS[k][2] * h; p += LAYERS[k][3] * 4 * h; } amp.push(Math.exp(-a)); ph.push(p); } }
+  // Current density ∝ σ · |dV/dd| (illustrative), with the potential's phase plus a quarter-turn share.
+  const jamp = D.map((d, i) => { const k = layerAt(d); return SIGMA[k] * amp[i] * Math.hypot(LAYERS[k][2], LAYERS[k][3]) * 9; });
+  const jph = D.map((d, i) => ph[i] + Math.atan2(4 * LAYERS[layerAt(d)][3], LAYERS[layerAt(d)][2]));
+  // Current along the needle shaft (25°): leaks out in proportion to each layer's conductivity.
+  const SHAFT = 14 / Math.sin((25 * Math.PI) / 180); // tip at 14 mm depth
+  const S = Array.from({ length: N }, (_, i) => (i / (N - 1)) * SHAFT);
+  const iamp = [], iph = [];
+  { let q = 1, p = 0; for (let i = 0; i < N; i++) { if (i) { const k = layerAt(S[i] * Math.sin((25 * Math.PI) / 180)), h = S[i] - S[i - 1]; q -= SIGMA[k] * 0.09 * h * Math.max(q, 0.02); p += LAYERS[k][3] * 2.5 * h; } iamp.push(Math.max(0, q)); iph.push(p); } }
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, a, p) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  const GROUPS = [[0, 5, 'SCALP'], [5, 6, 'SKULL'], [6, 10, 'MENINGES'], [10, 11, 'BRAIN']];
+
+  function chart(svg, xs, amps, phs, { color, w = 540, h = 230, xMax, yLabel, boundaries, unit }) {
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const m = { l: 46, r: 10, t: 22, b: 30 };
+    const X = (x) => m.l + (x / xMax) * (w - m.l - m.r), Y = (y) => m.t + (1 - (y + 1) / 2) * (h - m.t - m.b);
+    // Layer shading (alternate) and group labels, like the needle page's media regions.
+    boundaries.forEach(([a, b], k) => { if (k % 2 === 0) mk('rect', { x: X(a), y: m.t, width: X(b) - X(a), height: h - m.t - m.b, fill: 'rgb(207 221 227 / 0.045)' }, svg); });
+    if (xMax === DEPTH) for (const [a, b, name] of GROUPS) {
+      const x0 = X(edges[a][0]), x1 = X(edges[b - 1][1]);
+      mk('line', { x1: x0 + 2, x2: x1 - 2, y1: 12, y2: 12, stroke: 'rgb(207 221 227 / 0.35)' }, svg);
+      const t = mk('text', { x: (x0 + x1) / 2, y: 9, 'text-anchor': 'middle', fill: 'rgb(207 221 227 / 0.6)', 'font-family': 'JetBrains', 'font-size': 8, 'letter-spacing': 1.2 }, svg); t.textContent = name;
+    } else boundaries.forEach(([a]) => a > 0 && mk('line', { x1: X(a), x2: X(a), y1: m.t, y2: h - m.b, stroke: 'rgb(207 221 227 / 0.3)', 'stroke-dasharray': '3 3' }, svg));
+    for (const g of [-1, 0, 1]) mk('line', { x1: m.l, x2: w - m.r, y1: Y(g), y2: Y(g), stroke: g ? 'rgb(207 221 227 / 0.1)' : 'rgb(207 221 227 / 0.35)', 'stroke-dasharray': g ? '2 4' : '' }, svg);
+    const env = 'M' + xs.map((x, i) => `${X(x).toFixed(1)} ${Y(amps[i]).toFixed(1)}`).join('L') + 'L' + xs.map((x, i) => `${X(x).toFixed(1)} ${Y(-amps[i]).toFixed(1)}`).reverse().join('L') + 'Z';
+    mk('path', { d: env, fill: color, opacity: 0.16 }, svg);
+    const line = mk('path', { fill: 'none', stroke: color, 'stroke-width': 1.7 }, svg);
+    const ticks = xMax === DEPTH ? [0, 5, 10, 15, 20, 25, 30] : [0, 10, 20, 30];
+    for (const t of ticks) { const e = mk('text', { x: X(t), y: h - 12, 'text-anchor': 'middle', fill: 'rgb(207 221 227 / 0.55)', 'font-family': 'JetBrains', 'font-size': 9 }, svg); e.textContent = `${t} mm`; }
+    const yl = mk('text', { x: 12, y: (h - m.b + m.t) / 2, 'text-anchor': 'middle', fill: 'rgb(207 221 227 / 0.55)', 'font-family': 'JetBrains', 'font-size': 9, 'letter-spacing': 1.2, transform: `rotate(-90 12 ${(h - m.b + m.t) / 2})` }, svg); yl.textContent = yLabel;
+    for (const [v, s] of [[1, `+${unit}`], [-1, `-${unit}`]]) { const e = mk('text', { x: m.l - 6, y: Y(v) + 3, 'text-anchor': 'end', fill: 'rgb(207 221 227 / 0.5)', 'font-family': 'JetBrains', 'font-size': 8.5 }, svg); e.textContent = s; }
+    return (wt) => line.setAttribute('d', 'M' + xs.map((x, i) => `${X(x).toFixed(1)} ${Y(amps[i] * Math.cos(wt - phs[i])).toFixed(1)}`).join('L'));
+  }
+  const jmax = Math.max(...jamp);
+  const shaftEdges = edges.filter(([a]) => a < 14).map(([a, b]) => [a / Math.sin((25 * Math.PI) / 180), Math.min(b, 14) / Math.sin((25 * Math.PI) / 180)]);
+  const draws = [
+    chart(document.getElementById('pot'), D, amp, ph, { color: '#e3a857', xMax: DEPTH, yLabel: 'POTENTIAL', boundaries: edges, unit: '1 V' }),
+    chart(document.getElementById('cur'), D, jamp.map((j) => j / jmax), jph, { color: '#6fd3e0', xMax: DEPTH, yLabel: 'CURRENT DENSITY, A/m²', boundaries: edges, unit: `${(jmax * 1.3).toFixed(1)}` }),
+    chart(document.getElementById('needle'), S, iamp, iph, { color: '#fbf1cf', w: 1100, h: 200, xMax: SHAFT, yLabel: 'CURRENT', boundaries: shaftEdges, unit: '4 mA' }),
+  ];
+
+  // The strip: the column lying down, coloured by instantaneous |J|, labelled per layer.
+  const cv = document.getElementById('strip'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, top = 46, bh = 70;
+  function strip(wt) {
+    ctx.clearRect(0, 0, W, H);
+    for (let x = 0; x < W; x++) {
+      const i = Math.round((x / (W - 1)) * (N - 1));
+      const v = Math.abs(jamp[i] * Math.cos(wt - jph[i])) / jmax;
+      const fade = i > N * 0.8 ? 1 - (i - N * 0.8) / (N * 0.2) : 1; // brain continues: fade out
+      ctx.fillStyle = rgb(EMBER(0.08 + Math.pow(v, 0.7) * 0.9), fade); ctx.fillRect(x, top, 1, bh);
+    }
+    ctx.strokeStyle = 'rgb(207 221 227 / 0.5)'; ctx.lineWidth = 1.5;
+    ctx.font = '19px JetBrains'; ctx.fillStyle = 'rgb(207 221 227 / 0.75)'; ctx.textAlign = 'center';
+    edges.forEach(([a, b], k) => {
+      const x0 = (a / DEPTH) * W, x1 = (b / DEPTH) * W;
+      ctx.beginPath(); ctx.moveTo(x0, top - 8); ctx.lineTo(x0, top + bh); ctx.stroke();
+      if (x1 - x0 > 60) ctx.fillText(LAYERS[k][0].toUpperCase(), (x0 + x1) / 2, top - 16);
+      else { ctx.save(); ctx.translate((x0 + x1) / 2, top - 12); ctx.rotate(-Math.PI / 4); ctx.textAlign = 'left'; ctx.fillText(LAYERS[k][0].toUpperCase(), 0, 0); ctx.restore(); }
+    });
+    ctx.fillStyle = 'rgb(207 221 227 / 0.55)'; ctx.font = '17px JetBrains'; ctx.textAlign = 'left';
+    ctx.beginPath(); ctx.moveTo(0, top + bh + 18); ctx.lineTo((5 / DEPTH) * W, top + bh + 18); ctx.stroke();
+    ctx.fillText('5 mm', (5 / DEPTH) * W + 10, top + bh + 24);
+  }
+
+  // Facts.
+  const half = D[amp.findIndex((a) => a < 0.5)];
+  document.getElementById('half').textContent = `${half.toFixed(1)} mm (${LAYERS[layerAt(half)][0].toLowerCase()})`;
+  document.getElementById('lag').textContent = `${((ph[N - 1] * 180) / Math.PI).toFixed(0)}°`;
+  document.getElementById('brain').textContent = `${(amp[D.findIndex((d) => d >= edges[10][0])] * 100).toFixed(0)} % of the potential`;
+  const drops = edges.map(([a, b]) => amp[D.findIndex((d) => d >= a)] - amp[Math.max(0, D.findIndex((d) => d >= b) - 1)]);
+  const k = drops.indexOf(Math.max(...drops));
+  document.getElementById('drop').textContent = `${LAYERS[k][0]}, ${(drops[k] * 100).toFixed(0)} %`;
+  document.getElementById('peakj').textContent = `${(jmax * 1.3).toFixed(1)} A/m² (illustrative)`;
+
+  // One cycle every 2 s. window.setPhase(deg) pauses at a phase, for screenshots.
+  let playing = true, wt = 0, last = performance.now();
+  const hand = document.getElementById('hand'), phaseEl = document.getElementById('phase');
+  function render() {
+    draws.forEach((d) => d(wt)); strip(wt);
+    const deg = ((wt * 180) / Math.PI) % 360;
+    phaseEl.textContent = `${deg.toFixed(0)}°`;
+    hand.setAttribute('transform', `rotate(${deg})`);
+  }
+  function frame(now) { if (playing) wt += ((now - last) / 2000) * 2 * Math.PI; last = now; render(); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+  document.getElementById('play').onclick = (e) => { playing = !playing; e.target.textContent = playing ? 'PAUSE' : 'PLAY'; };
+  window.setPhase = (deg) => { playing = false; wt = (deg * Math.PI) / 180; render(); };
+}
+</script>
+</body>
+</html>
