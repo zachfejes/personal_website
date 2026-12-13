@@ -168,7 +168,7 @@ export const PIPELINE = {
     ['E', 'maps', 3], ['E', 'probes', 1], ['J', 'probes', 2], ['J', 'export', 1], ['T', 'maps', 1], ['T', 'export', 1],
   ],
 };
-export function sankey(svg, { width = 1000, height = 380, style = 'ribbon', ink = '#ece5d6', faint = 'rgb(236 229 214 / 0.4)', color = (t) => EMBER(0.35 + t * 0.6), nodeW = 10, pad = 26, labels = 'right', highlight = null, accent = [227, 168, 87], pipeline = PIPELINE, stub = null, maxUnit = Infinity } = {}) {
+export function sankey(svg, { width = 1000, height = 380, style = 'ribbon', ink = '#ece5d6', faint = 'rgb(236 229 214 / 0.4)', color = (t) => EMBER(0.35 + t * 0.6), nodeW = 10, pad = 26, labels = 'right', highlight = null, accent = [227, 168, 87], pipeline = PIPELINE, stub = null, maxUnit = Infinity, left = 30 } = {}) {
   // `stub`: text for stages still to come; the last column then trails off to the right instead of ending in outputs.
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
   const cols = pipeline.columns, nC = cols.length, right = stub ? 190 : 0;
@@ -179,7 +179,7 @@ export function sankey(svg, { width = 1000, height = 380, style = 'ribbon', ink 
   cols.forEach((col, ci) => {
     const sum = col.reduce((s, n) => s + n[2], 0) * k + pad * (col.length - 1);
     let y = 20 + (height - 40 - sum) / 2;
-    const x = 30 + (ci * (width - 60 - right - nodeW)) / (nC - 1);
+    const x = left + (ci * (width - left - 30 - right - nodeW)) / (nC - 1);
     // An optional fourth value pins a node's centre (px), for hand-laid diagrams.
     for (const [id, label, v, cy] of col) { const ny = cy === undefined ? y : cy - (v * k) / 2; nodes[id] = { id, label, x, y: ny, h: v * k, out: 0, in: 0, ci }; y = ny + v * k + pad; }
   });
