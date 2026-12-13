@@ -184,16 +184,22 @@ export function sankey(svg, { width = 1000, height = 380, style = 'ribbon', ink 
     for (const [id, label, v, cy] of col) { const ny = cy === undefined ? y : cy - (v * k) / 2; nodes[id] = { id, label, x, y: ny, h: v * k, out: 0, in: 0, ci }; y = ny + v * k + pad; }
   });
   const defs = el('defs', {}, svg);
-  pipeline.links.forEach(([s, t, v, note], i) => {
+  pipeline.links.forEach(([s, t, v, note, y0opt], i) => {
     if (s === null) {
-      // A source off the page (e.g. supplied by hand): the ribbon fades in from the left edge.
-      const b = nodes[t], w = v * k, y = b.y + b.in + w / 2; b.in += w;
-      const c = color(b.ci / (nC - 1));
+      // A source off the page (user input): the ribbon fades in from the left edge, flat until the
+      // first column, then curves into its node. An optional start height (y0) lets it come in from elsewhere.
+      const b = nodes[t], w = v * k, y1 = b.y + b.in + w / 2; b.in += w;
+      const y0 = y0opt === undefined ? y1 : y0opt, xs = Math.min(left, b.x), mx = (xs + b.x) / 2;
+      const c0 = color(0), c1 = color(b.ci / (nC - 1));
       const g = el('linearGradient', { id: `lg${i}`, gradientUnits: 'userSpaceOnUse', x1: 0, x2: b.x, y1: 0, y2: 0 }, defs);
-      el('stop', { offset: 0, 'stop-color': rgb(c), 'stop-opacity': 0 }, g); el('stop', { offset: 1, 'stop-color': rgb(c), 'stop-opacity': 1 }, g);
-      el('path', { d: `M0 ${y}L${b.x} ${y}`, fill: 'none', stroke: `url(#lg${i})`, 'stroke-width': w, opacity: style === 'glow' ? 0.35 : 0.5 }, svg);
-      if (style === 'glow') el('path', { d: `M0 ${y}L${b.x} ${y}`, fill: 'none', stroke: `url(#lg${i})`, 'stroke-width': 1.2, opacity: 0.9 }, svg);
-      if (note) txt(svg, b.x - 10, y + 3, note, { fill: faint, 'font-family': 'JetBrains', 'font-size': 9, 'letter-spacing': 1, 'text-anchor': 'end' });
+      el('stop', { offset: 0, 'stop-color': rgb(c0), 'stop-opacity': 0 }, g);
+      el('stop', { offset: xs / b.x, 'stop-color': rgb(c0), 'stop-opacity': 1 }, g);
+      el('stop', { offset: 1, 'stop-color': rgb(c1), 'stop-opacity': 1 }, g);
+      const d = xs < b.x ? `M0 ${y0}L${xs} ${y0}C${mx} ${y0} ${mx} ${y1} ${b.x} ${y1}` : `M0 ${y1}L${b.x} ${y1}`;
+      el('path', { d, fill: 'none', stroke: `url(#lg${i})`, 'stroke-width': w, opacity: style === 'glow' ? 0.35 : 0.5 }, svg);
+      if (style === 'glow') el('path', { d, fill: 'none', stroke: `url(#lg${i})`, 'stroke-width': 1.2, opacity: 0.9 }, svg);
+      // The note sits on the ribbon's bottom half, just left of where it first connects.
+      if (note) txt(svg, xs - 10, y0 + w / 4 + 3, note, { fill: faint, 'font-family': 'JetBrains', 'font-size': 9, 'letter-spacing': 1, 'text-anchor': 'end' });
       return;
     }
     const a = nodes[s], b = nodes[t], w = v * k;
