@@ -327,6 +327,7 @@ as draft tags for the project registry.
 | 27  | Automated Satellite Tracker             | kinetic art, CAD, design, laser cutting, 3D printing, embedded software, electronics, control systems, space, satellites  |
 | 28  | Designing a Dungeon                     | pixel art, tilesets, game design, patterns, video games, art, design                                                      |
 | 29  | Exploring AI for SysML                  | AI, SysML, model-based systems engineering, modeling, research, software, tooling                                         |
+| 30  | Rigorous TDD for AI Agents              | AI, LLM, software development, TDD, scaffolding, process                                                                  |
 
 ## Engineering workflow (milestone 4)
 
